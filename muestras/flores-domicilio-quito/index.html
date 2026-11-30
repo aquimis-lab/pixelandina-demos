@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flores A Domicilio Quito — Arreglos florales a domicilio en Quito · Catálogo</title>
+<meta name="description" content="Catálogo de Flores A Domicilio Quito, Florería Sari's. Arreglos florales para toda ocasión: ramos, arreglos en base, detalles, nacimiento y fúnebres, con precios y entrega a domicilio en todo Quito. Pide por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#1e7a46; --rose-dark:#14532d; --rose-soft:#f2f7f1; --rose-mist:#dcefe2;
+    --ink:#22302a; --muted:#6f7d74; --line:#e2ece2; --wa:#22c064; --wa-dark:#1aa653;
+    --gold:#c9a227; --shadow:0 10px 30px rgba(122,14,24,.10); --shadow-lg:0 24px 60px rgba(122,14,24,.16);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; color:var(--ink); background:#fff;}
+  img{display:block; max-width:100%;}
+  html,body{overflow-x:hidden;}
+  .ribbon{background:linear-gradient(90deg,var(--rose-dark),var(--rose)); color:#fff; text-align:center; font-size:13px; font-weight:500; padding:9px 14px; letter-spacing:.02em;}
+
+  /* ---------- Barra superior ---------- */
+  .topbar{position:sticky; top:0; z-index:40; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .topbar .in{max-width:1280px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--rose-dark);}
+  .brand small{font-family:'Inter',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); display:block; margin-top:1px;}
+  .brand .fl{width:34px; height:34px; border-radius:50%; background:var(--rose-soft); display:flex; align-items:center; justify-content:center; font-size:17px;}
+  .top-actions{display:flex; align-items:center; gap:10px;}
+  .ig-link{font-size:13.5px; font-weight:600; color:var(--rose-dark); text-decoration:none; border:1px solid var(--line); padding:9px 14px; border-radius:999px; background:#fff;}
+  .ig-link:hover{background:var(--rose-soft);}
+  .cart-btn{position:relative; background:var(--rose); color:#fff; border:none; border-radius:999px; padding:10px 18px; font-size:14.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(163,22,33,.28);}
+  .cart-btn:hover{background:var(--rose-dark);}
+  .cart-btn .badge{background:#fff; color:var(--rose-dark); border-radius:999px; min-width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; padding:0 6px;}
+
+  /* ---------- Hero ---------- */
+  .hero{background:linear-gradient(180deg,var(--rose-soft) 0%,#fff 88%);}
+  .hero .in{max-width:1280px; margin:0 auto; padding:44px 20px 30px; display:grid; grid-template-columns:1fr; gap:28px; align-items:center;}
+  @media(min-width:900px){ .hero .in{grid-template-columns:1.05fr .95fr; padding:58px 20px 42px;} }
+  .hero h1{font-family:'Fraunces',serif; font-size:clamp(38px,5.4vw,58px); line-height:1.06; color:var(--rose-dark); font-weight:700;}
+  .hero h1 em{font-style:italic; color:var(--rose);}
+  .hero .tag{margin-top:14px; font-size:clamp(15px,2vw,17.5px); color:var(--muted); line-height:1.55; max-width:520px;}
+  .hero .ctas{display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;}
+  .btn{display:inline-flex; align-items:center; gap:9px; border-radius:999px; padding:13px 22px; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; border:none;}
+  .btn-rose{background:var(--rose); color:#fff; box-shadow:0 10px 22px rgba(163,22,33,.30);}
+  .btn-rose:hover{background:var(--rose-dark);}
+  .btn-wa{background:var(--wa); color:#fff; box-shadow:0 10px 22px rgba(34,192,100,.30);}
+  .btn-wa:hover{background:var(--wa-dark);}
+  .btn svg{width:19px; height:19px; fill:#fff; flex:0 0 auto;}
+  .hero .meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:22px; font-size:13.5px; color:var(--muted); font-weight:500;}
+  .hero .meta span::before{content:"✿"; color:var(--gold); margin-right:7px;}
+  .hero-img{position:relative;}
+  .hero-img img{width:100%; height:340px; object-fit:cover; border-radius:24px; box-shadow:var(--shadow-lg);}
+  @media(min-width:900px){ .hero-img img{height:420px;} }
+  .hero-img .float-card{position:absolute; left:16px; bottom:16px; background:rgba(255,255,255,.96); border-radius:14px; padding:10px 14px; box-shadow:var(--shadow); font-size:13px; font-weight:600; color:var(--ink);}
+  .hero-img .float-card small{display:block; color:var(--muted); font-weight:500; margin-top:2px;}
+
+  /* ---------- Categorías ---------- */
+  .cats-wrap{position:sticky; top:59px; z-index:35; background:rgba(255,255,255,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .cats{max-width:1280px; margin:0 auto; padding:12px 20px; display:flex; gap:9px; overflow-x:auto; scrollbar-width:none;}
+  .cats::-webkit-scrollbar{display:none;}
+  .cats button{flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:9px 17px; font-size:14px; font-weight:600; cursor:pointer; transition:all .15s;}
+  .cats button:hover{border-color:var(--rose); color:var(--rose-dark);}
+  .cats button.active{background:var(--rose); border-color:var(--rose); color:#fff;}
+
+  /* ---------- Productos ---------- */
+  main{max-width:1280px; margin:0 auto; padding:26px 20px 10px;}
+  .sec-title{font-family:'Fraunces',serif; font-size:26px; color:var(--rose-dark); margin-bottom:4px;}
+  .sec-sub{color:var(--muted); font-size:14px; margin-bottom:20px;}
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+  @media(min-width:760px){ .grid{grid-template-columns:repeat(3,1fr); gap:20px;} }
+  @media(min-width:1100px){ .grid{grid-template-columns:repeat(4,1fr);} }
+  .card{border:1px solid var(--line); border-radius:20px; overflow:hidden; background:#fff; display:flex; flex-direction:column; transition:transform .18s, box-shadow .18s;}
+  .card:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg);}
+  .card .ph{position:relative;}
+  .card .ph img{width:100%; aspect-ratio:1/1; object-fit:cover;}
+  .pill{position:absolute; top:10px; left:10px; background:rgba(255,255,255,.94); color:var(--rose-dark); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; border-radius:999px; padding:5px 10px;}
+  .card .body{padding:14px 15px 16px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card h3{font-size:16px; line-height:1.3; font-weight:700;}
+  .card p{font-size:13px; color:var(--muted); line-height:1.5; flex:1;}
+  .price{font-size:17px; font-weight:800; color:var(--rose-dark); margin-top:2px;}
+  .price .ask{color:var(--muted); font-weight:600; font-size:14px;}
+  .addbtn{margin-top:10px; background:var(--rose); color:#fff; border:none; border-radius:12px; padding:11px; font-size:14.5px; font-weight:700; cursor:pointer; width:100%; transition:background .15s;}
+  .addbtn:hover{background:var(--rose-dark);}
+  .stepper{display:flex; margin-top:10px; align-items:center; justify-content:space-between; background:var(--rose-soft); border-radius:12px; padding:4px;}
+  .stepper button{width:38px; height:38px; border:none; border-radius:9px; background:#fff; color:var(--rose-dark); font-size:20px; font-weight:800; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.10);}
+  .stepper span{font-weight:700; font-size:13.5px; color:var(--rose-dark);}
+
+  /* ---------- Pie ---------- */
+  footer{max-width:1280px; margin:34px auto 0; padding:24px 20px 44px; text-align:center; color:var(--muted); font-size:13px; line-height:1.65; border-top:1px solid var(--line);}
+  footer a{color:var(--rose-dark); text-decoration:none; font-weight:700;}
+
+  /* ---------- Carrito lateral ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(35,12,20,.52); opacity:0; pointer-events:none; transition:opacity .25s; z-index:50;}
+  .overlay.on{opacity:1; pointer-events:auto;}
+  .drawer{position:fixed; top:0; right:0; height:100dvh; width:min(420px,100vw); background:#fff; z-index:51; transform:translateX(105%); visibility:hidden; transition:transform .3s cubic-bezier(.32,.72,.24,1), visibility 0s linear .3s; display:flex; flex-direction:column; box-shadow:-18px 0 50px rgba(0,0,0,.20);}
+  .drawer.on{transform:translateX(0); visibility:visible; transition:transform .3s cubic-bezier(.32,.72,.24,1);}
+  .drawer header{padding:18px 20px 12px; border-bottom:1px solid var(--line); display:flex; align-items:flex-start; justify-content:space-between;}
+  .drawer h2{font-family:'Fraunces',serif; font-size:22px; color:var(--rose-dark);}
+  .drawer .sub{font-size:13px; color:var(--muted); margin-top:3px;}
+  .drawer .close{background:var(--rose-soft); border:none; width:36px; height:36px; border-radius:50%; font-size:19px; cursor:pointer; color:var(--rose-dark); flex:0 0 auto;}
+  .drawer .items{flex:1; overflow-y:auto; padding:8px 20px;}
+  .d-item{display:flex; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); align-items:center;}
+  .d-item img{width:58px; height:58px; border-radius:12px; object-fit:cover; flex:0 0 auto;}
+  .d-item .inf{flex:1; min-width:0;}
+  .d-item .nm{font-size:14px; font-weight:700; line-height:1.3;}
+  .d-item .pr{font-size:13px; color:var(--muted); margin-top:2px;}
+  .d-item .st{display:flex; align-items:center; gap:8px;}
+  .d-item .st button{width:29px; height:29px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:16px; font-weight:800; color:var(--rose-dark); cursor:pointer;}
+  .d-item .st span{font-weight:700; min-width:16px; text-align:center;}
+  .empty{padding:34px 10px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6;}
+  .drawer .foot{border-top:1px solid var(--line); padding:16px 20px 20px; background:#fff;}
+  .total{display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:var(--ink);}
+  .totalnote{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5;}
+  .drawer label{font-size:13px; font-weight:700; display:block; margin:13px 0 5px;}
+  .drawer input,.drawer textarea{width:100%; border:1px solid var(--line); border-radius:11px; padding:11px 12px; font-size:15px; font-family:inherit; background:#fff;}
+  .drawer input:focus,.drawer textarea:focus{outline:2px solid var(--rose-mist); border-color:var(--rose);}
+  .err{color:#b3261e; font-size:13px; margin-top:9px; display:none;}
+  .send{margin-top:15px; width:100%; background:var(--wa); color:#fff; border:none; border-radius:13px; padding:14px; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;}
+  .send:hover{background:var(--wa-dark);}
+  .send svg{width:20px; height:20px; fill:#fff;}
+  .drawer .alt{margin-top:11px; text-align:center; font-size:13px; color:var(--muted);}
+  .drawer .alt a{color:var(--rose-dark); font-weight:700; text-decoration:none;}
+
+  /* ---------- Ajustes móvil ---------- */
+  @media(max-width:899px){
+    .hero .in{display:flex; flex-direction:column; align-items:stretch; gap:18px; padding:30px 20px 24px;}
+    .hero .in > div:first-child{display:contents;}
+    .hero h1{order:1; font-size:33px;}
+    .hero .tag{order:2; margin-top:0;}
+    .hero-img{order:3;}
+    .hero-img img{height:250px;}
+    .hero .ctas{order:4; margin-top:0;}
+    .hero .meta{order:5; margin-top:0;}
+  }
+  @media(max-width:640px){
+    .ribbon{font-size:12px; padding:8px 10px;}
+    .topbar .in{padding:10px 14px; gap:8px;}
+    .brand{font-size:16px; gap:7px; white-space:nowrap;}
+    .brand .fl{width:29px; height:29px; font-size:14px;}
+    .ig-link{display:none;}
+    .cart-btn{padding:9px 13px; font-size:13px; gap:6px;}
+    .cats-wrap{top:56px;}
+    .cats{padding:10px 14px;}
+    main{padding:22px 14px 8px;}
+    .grid{gap:13px;}
+    .card .body{padding:12px 12px 14px;}
+    .card h3{font-size:15px;}
+    .sec-title{font-size:23px;}
+  }
+  .price .val{font-size:19px; font-weight:800; color:var(--rose-dark);}
+  .pill.code{left:auto; right:10px; background:rgba(20,83,45,.92);}
+</style>
+</head>
+<body>
+<div class="ribbon">Muestra gratuita de tu catálogo en línea · Vigente hasta el lunes 7 de diciembre de 2026</div>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand"><span class="fl">🌹</span><span>Flores A Domicilio Quito<small>Florería Sari's · Quito</small></span></div>
+    <div class="top-actions">
+      <a class="ig-link" href="https://www.instagram.com/floresadomicilioenquito" target="_blank" rel="noopener">Instagram</a>
+      <button class="cart-btn" id="cartBtn">🛒 Tu pedido <span class="badge" id="cartBadge">0</span></button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="in">
+    <div>
+      <h1>Arreglos florales para toda ocasión, <em>a domicilio en todo Quito</em></h1>
+      <p class="tag">Ramos, arreglos y detalles con precios claros y entrega rápida en todo Quito. Revisa el catálogo, arma tu pedido y envíalo por WhatsApp: te lo preparamos para esa persona especial.</p>
+      <div class="ctas">
+        <a class="btn btn-rose" href="#catalogo">Ver el catálogo</a>
+        <a class="btn btn-wa" href="https://wa.me/593998754032?text=Hola%2C%20Flores%20A%20Domicilio%20Quito.%20Quiero%20informaci%C3%B3n%20sobre%20un%20arreglo." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.896 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          WhatsApp 099 875 4032</a>
+      </div>
+      <div class="meta"><span>Entrega a domicilio en todo Quito</span><span>Quito, Ecuador</span><span>Telf. 02 312 2184</span></div>
+    </div>
+    <div class="hero-img">
+      <img src="img/hero.jpg" alt="Ramo de 100 rosas de Flores A Domicilio Quito">
+      <div class="float-card">Envíos rápidos en todo Quito<small>También Cumbayá y el Valle de los Chillos</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
+
+<main id="catalogo">
+  <h2 class="sec-title">Nuestro catálogo</h2>
+  <p class="sec-sub">Todo lo que ofrecemos, con sus precios. Cada arreglo trae su código (SA) para pedirlo tal cual. Elige y envía tu pedido por WhatsApp.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  Catálogo de muestra preparado por <a href="https://pixelandina.online" target="_blank" rel="noopener">PixelAndina</a> para Flores A Domicilio Quito · Florería Sari's.<br>
+  Las fotos, textos y precios salen de su web oficial y sus redes: en su catálogo final ajustamos nombres, precios y diseños a su gusto.<br>
+  📍 Quito, Ecuador · Entrega a domicilio en todo Quito · Síguelos en <a href="https://www.instagram.com/floresadomicilioenquito" target="_blank" rel="noopener">Instagram</a>.
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Tu pedido">
+  <header>
+    <div><h2>Tu pedido</h2><p class="sub">Revísalo y envíalo por WhatsApp.<br>Te atendemos enseguida.</p></div>
+    <button class="close" id="closeDrawer" aria-label="Cerrar">×</button>
+  </header>
+  <div class="items" id="dItems"></div>
+  <div class="foot">
+    <div class="total"><span>Total</span><span id="dTotal">$0.00</span></div>
+    <p class="totalnote" id="dNote">El total suma tus arreglos con los precios del catálogo. El costo de la entrega a domicilio se confirma por WhatsApp según tu dirección.</p>
+    <label for="cname">Tu nombre</label>
+    <input id="cname" type="text" placeholder="Ej.: María Fernanda" autocomplete="name">
+    <label for="cphone">Tu teléfono *</label>
+    <input id="cphone" type="tel" placeholder="Ej.: 099 123 4567" autocomplete="tel">
+    <label for="caddr">Dirección de entrega</label>
+    <input id="caddr" type="text" placeholder="Ej.: Av. Amazonas y Naciones Unidas, edif. … · o «retiro en tienda»" autocomplete="street-address">
+    <label for="cnote">Nota (opcional)</label>
+    <textarea id="cnote" rows="2" placeholder="Ej.: Para cumpleaños, con una tarjeta que diga «Feliz cumpleaños, mamá»"></textarea>
+    <p class="err" id="formErr">Escribe tu teléfono para poder contactarte por el pedido.</p>
+    <button class="send" id="sendOrder">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.896 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      Enviar pedido por WhatsApp</button>
+    <p class="alt">¿Solo tienes una duda? <a href="https://wa.me/593998754032" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+  </div>
+</aside>
+
+<script>
+var WA = "593998754032";
+var PRODUCTS = [
+  { id:"sa01", code:"SA-01", name:"Bouquet de 50 rosas con globo y cinta", cat:"Ramos y bouquets", price:36, img:"img/sa01.jpg", desc:"50 rosas decoradas con papeles cedas, globo y cinta." },
+  { id:"sa02", code:"SA-02", name:"Bouquet de 50 rosas con globo", cat:"Ramos y bouquets", price:35, img:"img/sa02.jpg", desc:"50 rosas decoradas con papeles cedas y globo." },
+  { id:"sa03", code:"SA-03", name:"Bouquet de 24 rosas con Ferrero y globo", cat:"Ramos y bouquets", price:45, img:"img/sa03.jpg", desc:"24 rosas con caja de chocolates Ferrero x8 y globo." },
+  { id:"sa04", code:"SA-04", name:"Bouquet de 24 rosas y girasoles con Ferrero", cat:"Ramos y bouquets", price:39, img:"img/sa04.jpg", desc:"24 rosas y girasoles con chocolates Ferrero x8." },
+  { id:"sa05", code:"SA-05", name:"Bouquet de 20 girasoles", cat:"Ramos y bouquets", price:36, img:"img/sa05.jpg", desc:"Hermoso bouquet de 20 girasoles con follaje y papeles cedas." },
+  { id:"sa06", code:"SA-06", name:"Ramo de 100 rosas", cat:"Ramos y bouquets", price:52, img:"img/sa06.jpg", desc:"Elegante ramo de 100 rosas con papeles cedas y una cinta." },
+  { id:"sa07", code:"SA-07", name:"Ramo de 12 rosas con globo", cat:"Ramos y bouquets", price:28, img:"img/sa07.jpg", desc:"12 rosas y globo, decorado con papeles cedas y una cinta." },
+  { id:"sa08", code:"SA-08", name:"Bouquet de 12 rosas", cat:"Ramos y bouquets", price:28, img:"img/sa08.jpg", desc:"Elegante bouquet de 12 rosas con follaje y papeles cedas." },
+  { id:"sa09", code:"SA-09", name:"Bouquet de 50 rosas con Ferrero y globo", cat:"Ramos y bouquets", price:45, img:"img/sa09.jpg", desc:"50 rosas con caja de chocolates Ferrero x8 y globo." },
+  { id:"sa12", code:"SA-12", name:"Bouquet de 50 rosas", cat:"Ramos y bouquets", price:36, img:"img/sa12.jpg", desc:"Hermoso bouquet de 50 rosas decorado con papeles cedas." },
+  { id:"sa17", code:"SA-17", name:"Ramo en cesta con rosas y margaritas", cat:"Ramos y bouquets", price:35, img:"img/sa17.jpg", desc:"Rosas, margaritas y flores de verano en una cesta." },
+  { id:"sa21", code:"SA-21", name:"Ramo de 12 rosas premium", cat:"Ramos y bouquets", price:28, img:"img/sa21.jpg", desc:"Una docena de excelentes rosas premium." },
+  { id:"sa24", code:"SA-24", name:"Bouquet de 24 rosas con Ferrero", cat:"Ramos y bouquets", price:39, img:"img/sa24.jpg", desc:"24 rosas con chocolates Ferrero x8." },
+  { id:"sa28", code:"SA-28", name:"Bouquet de 50 rosas con Ferrero y globo", cat:"Ramos y bouquets", price:43, img:"img/sa28.jpg", desc:"50 rosas con caja de chocolates Ferrero y globo." },
+  { id:"sa29", code:"SA-29", name:"Bouquet de 12 rosas con vino y Ferrero", cat:"Ramos y bouquets", price:48, img:"img/sa29.jpg", desc:"12 rosas, vino Concha y Toro y chocolates Ferrero." },
+  { id:"sa34", code:"SA-34", name:"Bouquet de 24 rosas con globo", cat:"Ramos y bouquets", price:32, img:"img/sa34.jpg", desc:"24 rosas decoradas con follaje, globo y papeles cedas." },
+  { id:"sa43", code:"SA-43", name:"Bouquet de 12 rosas y lirios", cat:"Ramos y bouquets", price:32, img:"img/sa43.jpg", desc:"12 rosas y lirios decorados con papeles cedas." },
+  { id:"sa10", code:"SA-10", name:"Arreglo de 50 rosas rojas en base", cat:"Arreglos y floreros", price:65, img:"img/sa10.jpg", desc:"Hermoso arreglo floral con 50 rosas rojas en base." },
+  { id:"sa16", code:"SA-16", name:"Arreglo con rosas, gerberas y lirios", cat:"Arreglos y floreros", price:48, img:"img/sa16.jpg", desc:"Rosas, gerberas, lirios y globo metálico en base de cristal." },
+  { id:"sa26", code:"SA-26", name:"Arreglo de 30 rosas en base de cerámica", cat:"Arreglos y floreros", price:43, img:"img/sa26.jpg", desc:"30 rosas e ilusiones con follaje en una base de cerámica." },
+  { id:"sa27", code:"SA-27", name:"Arreglo de rosas y girasoles con chocolates", cat:"Arreglos y floreros", price:42, img:"img/sa27.jpg", desc:"Rosas y girasoles con follaje, chocolates y globo en una base." },
+  { id:"sa31", code:"SA-31", name:"Cubo de cristal con lirios y gerberas", cat:"Arreglos y floreros", price:39, img:"img/sa31.jpg", desc:"Colorido cubo de cristal con lirios, margaritas, gerberas y rosas." },
+  { id:"sa33", code:"SA-33", name:"Arreglo de 50 rosas con lirios", cat:"Arreglos y floreros", price:50, img:"img/sa33.jpg", desc:"50 rosas a su elección con lirios y follaje de verano." },
+  { id:"sa35", code:"SA-35", name:"Arreglo de girasoles en base", cat:"Arreglos y floreros", price:37, img:"img/sa35.jpg", desc:"Girasoles con follaje y globo metálico en una base." },
+  { id:"sa36", code:"SA-36", name:"Arreglo de 100 rosas en base", cat:"Arreglos y floreros", price:75, img:"img/sa36.jpg", desc:"100 rosas de varios colores con follaje en una hermosa base." },
+  { id:"sa37", code:"SA-37", name:"Arreglo de 50 rosas en base", cat:"Arreglos y floreros", price:39, img:"img/sa37.jpg", desc:"Arreglo floral de 50 rosas y follaje en base." },
+  { id:"sa38", code:"SA-38", name:"Florero de 24 rosas en tonos rosados", cat:"Arreglos y floreros", price:34, img:"img/sa38.jpg", desc:"Hermoso arreglo en florero de 24 rosas en tonos rosados." },
+  { id:"sa39", code:"SA-39", name:"Florero de 24 rosas con globo y Ferrero", cat:"Arreglos y floreros", price:45, img:"img/sa39.jpg", desc:"Florero con 24 rosas, globo y chocolates Ferrero." },
+  { id:"sa41", code:"SA-41", name:"Arreglo en florero con rosas y margaritas", cat:"Arreglos y floreros", price:39, img:"img/sa41.jpg", desc:"Arreglo floral en florero con rosas, margaritas y follaje." },
+  { id:"sa42", code:"SA-42", name:"Alto de rosas con cartuchos", cat:"Arreglos y floreros", price:33, img:"img/sa42.jpg", desc:"Hermoso alto de rosas con cartuchos, margaritas y follaje." },
+  { id:"sa44", code:"SA-44", name:"Arreglo de 12 rosas en cesta", cat:"Arreglos y floreros", price:34, img:"img/sa44.jpg", desc:"Arreglo floral con 12 rosas y follaje en una cesta." },
+  { id:"sa11", code:"SA-11", name:"Arreglo de 12 rosas con peluche y globo", cat:"Detalles y chocolates", price:39, img:"img/sa11.jpg", desc:"12 rosas, peluche y globo metálico." },
+  { id:"sa22", code:"SA-22", name:"Arreglo de 24 chocolates Ferrero", cat:"Detalles y chocolates", price:59, img:"img/sa22.jpg", desc:"Elegante arreglo de 24 chocolates Ferrero en una base de madera." },
+  { id:"sa23", code:"SA-23", name:"Caja de rosas y girasoles con globo de cumpleaños", cat:"Detalles y chocolates", price:35, img:"img/sa23.jpg", desc:"Hermosa caja con rosas y girasoles y globo de cumpleaños." },
+  { id:"sa25", code:"SA-25", name:"Caja corazón con rosas, girasoles y Nutella", cat:"Detalles y chocolates", price:52, img:"img/sa25.jpg", desc:"Rosas y girasoles con Nutella, gomitas y manichos en una caja en forma de corazón." },
+  { id:"sa30", code:"SA-30", name:"Caja de girasoles con 12 chocolates Ferrero", cat:"Detalles y chocolates", price:38, img:"img/sa30.jpg", desc:"Hermosa caja con girasoles y 12 chocolates Ferrero." },
+  { id:"sa32", code:"SA-32", name:"Arreglo de 24 rosas con chocolates y globo", cat:"Detalles y chocolates", price:36, img:"img/sa32.jpg", desc:"24 rosas con chocolates y globo de cumpleaños." },
+  { id:"sa40", code:"SA-40", name:"Ramo de rosas y lirios con peluche y globo", cat:"Detalles y chocolates", price:45, img:"img/sa40.jpg", desc:"Delicado ramo con rosas, lirios, peluche y globo en una base." },
+  { id:"sa13", code:"SA-13", name:"Arreglo de alumbramiento para niño", cat:"Nacimiento", price:43, img:"img/sa13.jpg", desc:"Flores variadas, lirios y globos, ideal para alumbramiento de un niño." },
+  { id:"sa14", code:"SA-14", name:"Arreglo «New Baby» para niña", cat:"Nacimiento", price:33, img:"img/sa14.jpg", desc:"Delicado arreglo con rosas y follaje en una linda caja, para niña." },
+  { id:"sa15", code:"SA-15", name:"Arreglo de nacimiento con escarpines y babero", cat:"Nacimiento", price:60, img:"img/sa15.jpg", desc:"Hermoso arreglo de flores con escarpines y babero, especial para nacimiento." },
+  { id:"sa18", code:"SA-18", name:"Detalle de nacimiento en caja", cat:"Nacimiento", price:33, img:"img/sa18.jpg", desc:"Rosas, girasoles y follaje en una caja." },
+  { id:"sa19", code:"SA-19", name:"Canasta «New Baby»", cat:"Nacimiento", price:35, img:"img/sa19.jpg", desc:"Hermosa canasta con rosas, gerberas y flores variadas." },
+  { id:"sa20", code:"SA-20", name:"Canasta de nacimiento con peluche", cat:"Nacimiento", price:49, img:"img/sa20.jpg", desc:"Delicada canasta con rosas, flores primaverales y un lindo peluche." },
+  { id:"sa45", code:"SA-45", name:"Arreglo fúnebre de 100 rosas", cat:"Fúnebres", price:80, img:"img/sa45.jpg", desc:"Arreglo fúnebre con 100 rosas y follaje en base." },
+  { id:"sa46", code:"SA-46", name:"Arreglo fúnebre con rosas y lirios", cat:"Fúnebres", price:45, img:"img/sa46.jpg", desc:"Rosas, lirios, hojas y follaje en base." },
+  { id:"sa47", code:"SA-47", name:"Arreglo fúnebre de rosas blancas", cat:"Fúnebres", price:30, img:"img/sa47.jpg", desc:"Arreglo fúnebre de rosas blancas y follaje." },
+  { id:"sa48", code:"SA-48", name:"Cruz fúnebre de crisantemos blancos", cat:"Fúnebres", price:75, img:"img/sa48.jpg", desc:"Cruz fúnebre de crisantemos blancos con rosas y follaje." },
+  { id:"sa49", code:"SA-49", name:"Arreglo fúnebre mediano", cat:"Fúnebres", price:45, img:"img/sa49.jpg", desc:"Rosas, margaritas y lirios con follaje en base." },
+  { id:"sa50", code:"SA-50", name:"Arreglo fúnebre de rosas a elección", cat:"Fúnebres", price:50, img:"img/sa50.jpg", desc:"Rosas a su elección con lirios y claveles en base." },
+  { id:"sa51", code:"SA-51", name:"Cubre ataúd", cat:"Fúnebres", price:56, img:"img/sa51.jpg", desc:"Lirios, rosas, margaritas, crisantemos, follaje y hojas." },
+  { id:"sa52", code:"SA-52", name:"Ramo de condolencias", cat:"Fúnebres", price:95, img:"img/sa52.jpg", desc:"Ramo para condolencias con rosas, crisantemos, margaritas y hojas." },
+  { id:"ig1", code:"", name:"Arreglo navideño de rosas y piñas", cat:"Detalles y chocolates", price:null, img:"img/ig1.jpg", desc:"Arreglo navideño con rosas y piñas decorativas, ideal para la temporada." },
+  { id:"ig2", code:"", name:"Cesta navideña con vino", cat:"Detalles y chocolates", price:null, img:"img/ig2.jpg", desc:"Cesta navideña con vino y productos de temporada, lista para regalar." },
+  { id:"ig3", code:"", name:"Fresas con chocolate en maceta", cat:"Detalles y chocolates", price:null, img:"img/ig3.jpg", desc:"Fresas bañadas en chocolate presentadas en una maceta decorativa." },
+  { id:"ig4", code:"", name:"Bouquet para graduada", cat:"Ramos y bouquets", price:null, img:"img/ig4.jpg", desc:"Bouquet con girasol «Para la graduada más bonita», para celebrar su logro." },
+  { id:"ig5", code:"", name:"Bouquet de rosas rojas y calas", cat:"Ramos y bouquets", price:null, img:"img/ig5.jpg", desc:"Rosas rojas y calas: uno de los bouquets más pedidos de la casa." },
+  { id:"ig6", code:"", name:"Caja corazón de girasoles", cat:"Detalles y chocolates", price:null, img:"img/ig6.jpg", desc:"Caja en forma de corazón llena de girasoles." }
+];
+var cart = {};
+var activeCat = "Todas";
+
+function byId(id){ return PRODUCTS.filter(function(p){ return p.id===id; })[0]; }
+function renderCats(){
+  var cats = ["Todas"];
+  PRODUCTS.forEach(function(p){ if(cats.indexOf(p.cat)===-1) cats.push(p.cat); });
+  document.getElementById("cats").innerHTML = cats.map(function(c){
+    return '<button data-cat="' + c + '"' + (c===activeCat ? ' class="active"' : '') + '>' + c + '</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#cats button"), function(b){
+    b.addEventListener("click", function(){ activeCat = b.getAttribute("data-cat"); renderCats(); renderGrid(); });
+  });
+}
+function renderGrid(){
+  var list = PRODUCTS.filter(function(p){ return activeCat==="Todas" || p.cat===activeCat; });
+  document.getElementById("grid").innerHTML = list.map(function(p){
+    var qty = cart[p.id] || 0;
+    return '<article class="card">' +
+      '<div class="ph"><img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' +
+      '<span class="pill">' + p.cat + '</span>' + (p.code ? '<span class="pill code">' + p.code + '</span>' : '') + '</div>' +
+      '<div class="body"><h3>' + p.name + '</h3><p>' + p.desc + '</p>' +
+      (p.price ? '<div class="price"><span class="val">$' + p.price.toFixed(2) + '</span></div>' : '<div class="price"><span class="ask">Precio a consultar</span></div>') +
+      (qty===0
+        ? '<button class="addbtn" data-add="' + p.id + '">Agregar al pedido</button>'
+        : '<div class="stepper"><button data-dec="' + p.id + '">−</button><span>' + qty + ' en tu pedido</span><button data-inc="' + p.id + '">+</button></div>') +
+      '</div></article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-add]"), function(b){
+    b.addEventListener("click", function(){ cart[b.getAttribute("data-add")] = 1; sync(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-inc]"), function(b){
+    b.addEventListener("click", function(){ cart[b.getAttribute("data-inc")]++; sync(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dec]"), function(b){
+    b.addEventListener("click", function(){ var id=b.getAttribute("data-dec"); cart[id]--; if(cart[id]<=0) delete cart[id]; sync(); });
+  });
+}
+function count(){
+  var n=0; Object.keys(cart).forEach(function(id){ n+=cart[id]; });
+  return n;
+}
+function sync(){
+  renderGrid();
+  document.getElementById("cartBadge").textContent = count();
+  renderDrawer();
+  var t=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) t+=p.price*cart[id]; });
+  document.getElementById("dTotal").textContent = "$" + t.toFixed(2);
+}
+function renderDrawer(){
+  var box=document.getElementById("dItems");
+  if(count()===0){
+    box.innerHTML = '<div class="empty">Tu pedido está vacío.<br>Agrega arreglos desde el catálogo y aparecerán aquí.</div>';
+  } else {
+    box.innerHTML = Object.keys(cart).map(function(id){
+      var p=byId(id);
+      return '<div class="d-item"><img src="' + p.img + '" alt="">' +
+        '<div class="inf"><div class="nm">' + (p.code ? p.code + ' · ' : '') + p.name + '</div><div class="pr">' + (p.price ? '$' + (p.price*cart[id]).toFixed(2) : 'Precio a consultar') + '</div></div>' +
+        '<div class="st"><button data-sdec="' + id + '">−</button><span>' + cart[id] + '</span><button data-sinc="' + id + '">+</button></div></div>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sinc]"), function(b){
+      b.addEventListener("click", function(){ cart[b.getAttribute("data-sinc")]++; sync(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sdec]"), function(b){
+      b.addEventListener("click", function(){ var id=b.getAttribute("data-sdec"); cart[id]--; if(cart[id]<=0) delete cart[id]; sync(); });
+    });
+  }
+}
+function openDrawer(){ renderDrawer(); document.getElementById("overlay").classList.add("on"); document.getElementById("drawer").classList.add("on"); document.body.style.overflow="hidden"; }
+function closeDrawer(){ document.getElementById("overlay").classList.remove("on"); document.getElementById("drawer").classList.remove("on"); document.body.style.overflow=""; }
+document.getElementById("cartBtn").addEventListener("click", openDrawer);
+document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+document.getElementById("overlay").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeDrawer(); });
+document.getElementById("sendOrder").addEventListener("click", function(){
+  var phone = document.getElementById("cphone").value.trim();
+  var err = document.getElementById("formErr");
+  if(count()===0){ err.textContent="Agrega al menos un producto a tu pedido."; err.style.display="block"; return; }
+  if(!phone){ err.textContent="Escribe tu teléfono para poder contactarte por el pedido."; err.style.display="block"; document.getElementById("cphone").focus(); return; }
+  err.style.display="none";
+  var name = document.getElementById("cname").value.trim();
+  var addr = document.getElementById("caddr").value.trim();
+  var note = document.getElementById("cnote").value.trim();
+  var lines = ["Hola, Flores A Domicilio Quito. Quiero hacer un pedido desde el catálogo:", ""];
+  Object.keys(cart).forEach(function(id){
+    var p=byId(id);
+    lines.push("• " + cart[id] + " × " + (p.code ? p.code + " " : "") + p.name + (p.price ? " — $" + (p.price*cart[id]).toFixed(2) : " — Precio a consultar"));
+  });
+  var tot=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) tot+=p.price*cart[id]; });
+  if(tot>0){ lines.push(""); lines.push("Total: $" + tot.toFixed(2)); }
+  lines.push("");
+  if(name) lines.push("Nombre: " + name);
+  lines.push("Teléfono: " + phone);
+  if(addr) lines.push("Dirección de entrega: " + addr);
+  if(note) lines.push("Nota: " + note);
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+});
+renderCats();
+sync();
+</script>
+</body>
+</html>
