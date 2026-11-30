@@ -212,6 +212,8 @@
     <input id="cname" type="text" placeholder="Ej.: María Fernanda" autocomplete="name">
     <label for="cphone">Tu teléfono *</label>
     <input id="cphone" type="tel" placeholder="Ej.: 099 123 4567" autocomplete="tel">
+    <label for="caddr">Dirección de entrega</label>
+    <input id="caddr" type="text" placeholder="Ej.: Cdla. La Aurora, manzana 12, villa 4 · o «retiro en tienda»" autocomplete="street-address">
     <label for="cnote">Nota (opcional)</label>
     <textarea id="cnote" rows="2" placeholder="Ej.: Para el sábado en la mañana, con tarjeta de felicitación"></textarea>
     <p class="err" id="formErr">Escribe tu teléfono para poder contactarte por el pedido.</p>
@@ -313,6 +315,7 @@ document.getElementById("sendOrder").addEventListener("click", function(){
   if(!phone){ err.textContent="Escribe tu teléfono para poder contactarte por el pedido."; err.style.display="block"; document.getElementById("cphone").focus(); return; }
   err.style.display="none";
   var name = document.getElementById("cname").value.trim();
+  var addr = document.getElementById("caddr").value.trim();
   var note = document.getElementById("cnote").value.trim();
   var lines = ["Hola, Rosa Fresca. Quiero hacer un pedido desde el catálogo:", ""];
   Object.keys(cart).forEach(function(id){
@@ -322,6 +325,7 @@ document.getElementById("sendOrder").addEventListener("click", function(){
   lines.push("");
   if(name) lines.push("Nombre: " + name);
   lines.push("Teléfono: " + phone);
+  if(addr) lines.push("Dirección de entrega: " + addr);
   if(note) lines.push("Nota: " + note);
   window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
 });
