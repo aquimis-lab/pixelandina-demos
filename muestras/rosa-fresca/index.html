@@ -149,6 +149,7 @@
     .card h3{font-size:15px;}
     .sec-title{font-size:23px;}
   }
+  .price .val{font-size:19px; font-weight:800; color:var(--rose-dark);}
 </style>
 </head>
 <body>
@@ -188,7 +189,7 @@
 
 <main id="catalogo">
   <h2 class="sec-title">Nuestro catálogo</h2>
-  <p class="sec-sub">Elige tus arreglos y envía el pedido por WhatsApp. Así de simple.</p>
+  <p class="sec-sub">Todo lo que preparamos, tal como lo ves en nuestro Instagram: elige tus arreglos y envía el pedido por WhatsApp. Los precios publicados están en cada tarjeta; los demás se confirman al pedir.</p>
   <div class="grid" id="grid"></div>
 </main>
 
@@ -206,8 +207,8 @@
   </header>
   <div class="items" id="dItems"></div>
   <div class="foot">
-    <div class="total"><span>Precios</span><span id="dTotal">A consultar</span></div>
-    <p class="totalnote" id="dNote">Cada arreglo se prepara a tu gusto: el precio se confirma por WhatsApp al enviar el pedido, según tamaño y flores.</p>
+    <div class="total"><span>Total</span><span id="dTotal">$0.00</span></div>
+    <p class="totalnote" id="dNote">El total suma los arreglos que tienen precio publicado. Los de «Precio a consultar» se confirman por WhatsApp al enviar el pedido, según tamaño y flores.</p>
     <label for="cname">Tu nombre</label>
     <input id="cname" type="text" placeholder="Ej.: María Fernanda" autocomplete="name">
     <label for="cphone">Tu teléfono *</label>
@@ -234,7 +235,39 @@ var PRODUCTS = [
   { id:"c1", name:"Caja de rosas rosadas y blancas", cat:"Cajas y canastas", price:null, img:"img/prod-caja-rosas.jpg", desc:"Un detalle que enamora a primera vista: rosas frescas en nuestra caja, listas para regalar." },
   { id:"c2", name:"Canasta temática Hello Kitty", cat:"Cajas y canastas", price:null, img:"img/prod-hellokitty.jpg", desc:"Canasta temática con peluche y rosas rosadas. Ideal para cumpleaños, aniversarios y sorpresas." },
   { id:"t1", name:"Ramo La Noche Estrellada", cat:"Temáticos", price:null, img:"img/prod-vangogh.jpg", desc:"Inspirado en Van Gogh: girasoles y tonos azules. Incluye flores premium, follaje, lazo, tarjeta personalizada, mariposas y brillo." },
-  { id:"f1", name:"Arreglos fúnebres", cat:"Fúnebres", price:null, img:"img/prod-funebres.jpg", desc:"Corazones, ángeles y tributos florales para acompañar en los momentos difíciles. Te acompañamos en tu dolor." }
+  { id:"f1", name:"Arreglos fúnebres", cat:"Fúnebres", price:null, img:"img/prod-funebres.jpg", desc:"Corazones, ángeles y tributos florales para acompañar en los momentos difíciles. Te acompañamos en tu dolor." },
+  { id:"x1", name:"Promo especial: 100 rosas", cat:"Ramos", price:40, img:"img/prod-100rosas.jpg", desc:"100 rosas en promoción especial, listas para sorprender en grande." },
+  { id:"x2", name:"Ramo A", cat:"Ramos", price:20, img:"img/prod-ramo-a.jpg", desc:"Incluye cinta, brillo, mariposa y carta o frase personalizada." },
+  { id:"x3", name:"Treinta girasoles", cat:"Ramos", price:30, img:"img/prod-30girasoles.jpg", desc:"30 girasoles con cinta, corona, brillo, mariposa y carta o frase." },
+  { id:"x4", name:"Ramo multicolor para ella", cat:"Ramos", price:null, img:"img/prod-ramo-unica2.jpg", desc:"Un ramo grande y colorido para demostrarle con flores que es la única opción." },
+  { id:"x5", name:"Ramo de gerberas y rosas", cat:"Ramos", price:null, img:"img/prod-gerberas.jpg", desc:"Gerberas y rosas de colores en un ramo alegre, listo para regalar." },
+  { id:"x6", name:"Ramo de girasoles", cat:"Ramos", price:null, img:"img/prod-girasoles-bici.jpg", desc:"Girasoles frescos, entregados con la alegría que nos caracteriza." },
+  { id:"x7", name:"Ramo de girasoles en papel azul", cat:"Ramos", price:null, img:"img/prod-girasoles-azul.jpg", desc:"Girasoles envueltos en papel azul: un contraste que se roba las miradas." },
+  { id:"x8", name:"Ramo Día del Novio", cat:"Ramos", price:null, img:"img/prod-novio.jpg", desc:"Rosas azules y girasoles para sorprenderlo en su día, el 3 de octubre." },
+  { id:"x9", name:"Ramo de girasoles con cinta", cat:"Ramos", price:null, img:"img/prod-girasoles-cinta.jpg", desc:"Girasoles con cinta personalizada: listo para que regales felicidad." },
+  { id:"x10", name:"Ramo redondo de girasoles", cat:"Ramos", price:null, img:"img/prod-girasoles-redondo.jpg", desc:"El regalo ideal: un redondo de girasoles que ilumina cualquier día." },
+  { id:"x11", name:"Ramo redondo de rosas rojas", cat:"Ramos", price:null, img:"img/prod-redondo-rojas.jpg", desc:"Rosas rojas en ramo redondo con mariposas doradas, listo para regalar felicidad." },
+  { id:"x12", name:"Ramo de 200 rosas", cat:"Ramos", price:null, img:"img/prod-200rosas.jpg", desc:"200 rosas rojas en un solo ramo: para declaraciones en grande." },
+  { id:"x13", name:"Ramo redondo de rosas de colores", cat:"Ramos", price:null, img:"img/prod-redondo-colores.jpg", desc:"Rosas rosadas, moradas y blancas: puedes combinarlas a tu gusto." },
+  { id:"x14", name:"Ramo gigante de rosas rojas", cat:"Ramos", price:null, img:"img/prod-gigante-rojas.jpg", desc:"Un ramo enorme de rosas rojas con mariposas doradas: pura sorpresa." },
+  { id:"x15", name:"Ramo de girasoles y rosas", cat:"Ramos", price:null, img:"img/prod-girasoles-rosas.jpg", desc:"Girasoles y rosas en papel de cuadros, recién hecho en nuestro taller." },
+  { id:"x16", name:"Arreglo en caja Hello Kitty", cat:"Cajas y canastas", price:null, img:"img/prod-caja-hellokitty.jpg", desc:"Caja temática Hello Kitty con rosas y globo de corazón." },
+  { id:"x17", name:"Corazón de rosas rojas con corona", cat:"Cajas y canastas", price:null, img:"img/prod-corazon-corona.jpg", desc:"Corazón de rosas rojas con corona y mariposas: perfecto para cumpleaños." },
+  { id:"x18", name:"Rosas eternas para tu baby", cat:"Temáticos", price:null, img:"img/prod-eternas.jpg", desc:"Rosas eternas moradas y rosadas con mariposa dorada: un detalle que dura para siempre." },
+  { id:"x19", name:"Arreglo Hamburguesa Triple", cat:"Temáticos", price:null, img:"img/prod-hamburguesa.jpg", desc:"La única hamburguesa triple hecha de rosas: el detalle perfecto para él." },
+  { id:"x20", name:"Ramo con peluche Stitch", cat:"Temáticos", price:null, img:"img/prod-stitch.jpg", desc:"Ramo con peluche Stitch y rosas de colores: el detalle perfecto." },
+  { id:"x21", name:"Ramo de tulipanes", cat:"Temáticos", price:null, img:"img/prod-tulipanes2.jpg", desc:"Tulipanes de colores en un ramo delicado y elegante." },
+  { id:"x22", name:"Decoración de carro de novia", cat:"Temáticos", price:null, img:"img/prod-carro-novia.jpg", desc:"Decoración floral para el carro de la novia, con rosas blancas y follaje." },
+  { id:"x23", name:"Palmas para Domingo de Ramos", cat:"Temáticos", price:null, img:"img/prod-palmas.jpg", desc:"Palma Toquilla, Palma Rubelina y Palma Cica, desde $1.00." },
+  { id:"p1", name:"Ramo Papá Frutero", cat:"Día del Padre", price:25, img:"img/prod-papa-frutero.jpg", desc:"Ramo para papá con frutas y flores naturales." },
+  { id:"p2", name:"Ramo Papá Papacito", cat:"Día del Padre", price:15, img:"img/prod-papa-papacito.jpg", desc:"Ramo para papá con girasoles y flores naturales." },
+  { id:"p3", name:"Caja de flores Papá Genial", cat:"Día del Padre", price:40, img:"img/prod-papa-genial.jpg", desc:"Caja de flores para papá con rosas naturales y chocolates." },
+  { id:"p4", name:"Caja de flores Papá Belleza", cat:"Día del Padre", price:30, img:"img/prod-papa-belleza.jpg", desc:"Caja de flores para papá con rosas naturales y tarjeta personalizada." },
+  { id:"p5", name:"Detalle Papá Peluche", cat:"Día del Padre", price:17, img:"img/prod-papa-peluche.jpg", desc:"Detalle para papá con peluche y flores naturales." },
+  { id:"p6", name:"Detalle Papá Fresa", cat:"Día del Padre", price:10, img:"img/prod-papa-fresa.jpg", desc:"Fresas con chocolate para papá: un detalle dulce y original." },
+  { id:"p7", name:"Ramo Papá de los Papás", cat:"Día del Padre", price:25, img:"img/prod-papa-delospapas.jpg", desc:"Ramo premium para papá con rosas naturales y chocolates." },
+  { id:"p8", name:"Ramo Papá Rey", cat:"Día del Padre", price:18, img:"img/prod-papa-rey.jpg", desc:"Ramo para papá con rosas naturales y tarjeta personalizada." },
+  { id:"p9", name:"Bolsa de regalo Papá Esmoquin", cat:"Día del Padre", price:null, img:"img/prod-esmoquin.jpg", desc:"Bolsa de regalo tipo esmoquin «Feliz Día Papá»: solo para ti, papá." }
 ];
 var cart = {};
 var activeCat = "Todas";
@@ -258,7 +291,7 @@ function renderGrid(){
       '<div class="ph"><img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' +
       '<span class="pill">' + p.cat + '</span></div>' +
       '<div class="body"><h3>' + p.name + '</h3><p>' + p.desc + '</p>' +
-      '<div class="price"><span class="ask">Precio a consultar</span></div>' +
+      (p.price ? '<div class="price"><span class="val">$' + p.price.toFixed(2) + '</span></div>' : '<div class="price"><span class="ask">Precio a consultar</span></div>') +
       (qty===0
         ? '<button class="addbtn" data-add="' + p.id + '">Agregar al pedido</button>'
         : '<div class="stepper"><button data-dec="' + p.id + '">−</button><span>' + qty + ' en tu pedido</span><button data-inc="' + p.id + '">+</button></div>') +
@@ -282,6 +315,8 @@ function sync(){
   renderGrid();
   document.getElementById("cartBadge").textContent = count();
   renderDrawer();
+  var t=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) t+=p.price*cart[id]; });
+  document.getElementById("dTotal").textContent = "$" + t.toFixed(2);
 }
 function renderDrawer(){
   var box=document.getElementById("dItems");
@@ -291,7 +326,7 @@ function renderDrawer(){
     box.innerHTML = Object.keys(cart).map(function(id){
       var p=byId(id);
       return '<div class="d-item"><img src="' + p.img + '" alt="">' +
-        '<div class="inf"><div class="nm">' + p.name + '</div><div class="pr">Precio a consultar</div></div>' +
+        '<div class="inf"><div class="nm">' + p.name + '</div><div class="pr">' + (p.price ? '$' + (p.price*cart[id]).toFixed(2) : 'Precio a consultar') + '</div></div>' +
         '<div class="st"><button data-sdec="' + id + '">−</button><span>' + cart[id] + '</span><button data-sinc="' + id + '">+</button></div></div>';
     }).join("");
     Array.prototype.forEach.call(box.querySelectorAll("[data-sinc]"), function(b){
@@ -320,8 +355,10 @@ document.getElementById("sendOrder").addEventListener("click", function(){
   var lines = ["Hola, Rosa Fresca. Quiero hacer un pedido desde el catálogo:", ""];
   Object.keys(cart).forEach(function(id){
     var p=byId(id);
-    lines.push("• " + cart[id] + " × " + p.name + " — Precio a consultar");
+    lines.push("• " + cart[id] + " × " + p.name + (p.price ? " — $" + (p.price*cart[id]).toFixed(2) : " — Precio a consultar"));
   });
+  var tot=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) tot+=p.price*cart[id]; });
+  if(tot>0){ lines.push(""); lines.push("Total (arreglos con precio): $" + tot.toFixed(2)); }
   lines.push("");
   if(name) lines.push("Nombre: " + name);
   lines.push("Teléfono: " + phone);
