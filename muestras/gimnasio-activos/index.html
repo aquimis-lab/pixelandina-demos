@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Activos Gym — Planes y sedes en Riobamba</title>
+<meta name="description" content="Activos Gym, Riobamba: una mensualidad y 5 sedes. Planes individuales y grupales con precios, clases de aeróbicos, bailoterapia y crossfit. Inscríbete por WhatsApp.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --rose:#1e7a46; --rose-dark:#14532d; --rose-soft:#f2f7f1; --rose-mist:#dcefe2;
+    --ink:#22302a; --muted:#6f7d74; --line:#e2ece2; --wa:#22c064; --wa-dark:#1aa653;
+    --gold:#c9a227; --shadow:0 10px 30px rgba(122,14,24,.10); --shadow-lg:0 24px 60px rgba(122,14,24,.16);
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif; color:var(--ink); background:#fff;}
+  img{display:block; max-width:100%;}
+  html,body{overflow-x:hidden;}
+  .ribbon{background:linear-gradient(90deg,var(--rose-dark),var(--rose)); color:#fff; text-align:center; font-size:13px; font-weight:500; padding:9px 14px; letter-spacing:.02em;}
+
+  /* ---------- Barra superior ---------- */
+  .topbar{position:sticky; top:0; z-index:40; background:rgba(255,255,255,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .topbar .in{max-width:1280px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:14px;}
+  .brand{display:flex; align-items:center; gap:10px; font-family:'Fraunces',serif; font-weight:700; font-size:20px; color:var(--rose-dark);}
+  .brand small{font-family:'Inter',sans-serif; font-size:10.5px; font-weight:700; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); display:block; margin-top:1px;}
+  .brand .fl{width:34px; height:34px; border-radius:50%; background:var(--rose-soft); display:flex; align-items:center; justify-content:center; font-size:17px;}
+  .top-actions{display:flex; align-items:center; gap:10px;}
+  .ig-link{font-size:13.5px; font-weight:600; color:var(--rose-dark); text-decoration:none; border:1px solid var(--line); padding:9px 14px; border-radius:999px; background:#fff;}
+  .ig-link:hover{background:var(--rose-soft);}
+  .cart-btn{position:relative; background:var(--rose); color:#fff; border:none; border-radius:999px; padding:10px 18px; font-size:14.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; box-shadow:0 6px 16px rgba(163,22,33,.28);}
+  .cart-btn:hover{background:var(--rose-dark);}
+  .cart-btn .badge{background:#fff; color:var(--rose-dark); border-radius:999px; min-width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; font-size:12.5px; font-weight:800; padding:0 6px;}
+
+  /* ---------- Hero ---------- */
+  .hero{background:linear-gradient(180deg,var(--rose-soft) 0%,#fff 88%);}
+  .hero .in{max-width:1280px; margin:0 auto; padding:44px 20px 30px; display:grid; grid-template-columns:1fr; gap:28px; align-items:center;}
+  @media(min-width:900px){ .hero .in{grid-template-columns:1.05fr .95fr; padding:58px 20px 42px;} }
+  .hero h1{font-family:'Fraunces',serif; font-size:clamp(38px,5.4vw,58px); line-height:1.06; color:var(--rose-dark); font-weight:700;}
+  .hero h1 em{font-style:italic; color:var(--rose);}
+  .hero .tag{margin-top:14px; font-size:clamp(15px,2vw,17.5px); color:var(--muted); line-height:1.55; max-width:520px;}
+  .hero .ctas{display:flex; flex-wrap:wrap; gap:12px; margin-top:24px;}
+  .btn{display:inline-flex; align-items:center; gap:9px; border-radius:999px; padding:13px 22px; font-size:15px; font-weight:700; text-decoration:none; cursor:pointer; border:none;}
+  .btn-rose{background:var(--rose); color:#fff; box-shadow:0 10px 22px rgba(163,22,33,.30);}
+  .btn-rose:hover{background:var(--rose-dark);}
+  .btn-wa{background:var(--wa); color:#fff; box-shadow:0 10px 22px rgba(34,192,100,.30);}
+  .btn-wa:hover{background:var(--wa-dark);}
+  .btn svg{width:19px; height:19px; fill:#fff; flex:0 0 auto;}
+  .hero .meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:22px; font-size:13.5px; color:var(--muted); font-weight:500;}
+  .hero .meta span::before{content:"✿"; color:var(--gold); margin-right:7px;}
+  .hero-img{position:relative;}
+  .hero-img img{width:100%; height:340px; object-fit:cover; border-radius:24px; box-shadow:var(--shadow-lg);}
+  @media(min-width:900px){ .hero-img img{height:420px;} }
+  .hero-img .float-card{position:absolute; left:16px; bottom:16px; background:rgba(255,255,255,.96); border-radius:14px; padding:10px 14px; box-shadow:var(--shadow); font-size:13px; font-weight:600; color:var(--ink);}
+  .hero-img .float-card small{display:block; color:var(--muted); font-weight:500; margin-top:2px;}
+
+  /* ---------- Categorías ---------- */
+  .cats-wrap{position:sticky; top:59px; z-index:35; background:rgba(255,255,255,.94); backdrop-filter:blur(10px); border-bottom:1px solid var(--line);}
+  .cats{max-width:1280px; margin:0 auto; padding:12px 20px; display:flex; gap:9px; overflow-x:auto; scrollbar-width:none;}
+  .cats::-webkit-scrollbar{display:none;}
+  .cats button{flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:9px 17px; font-size:14px; font-weight:600; cursor:pointer; transition:all .15s;}
+  .cats button:hover{border-color:var(--rose); color:var(--rose-dark);}
+  .cats button.active{background:var(--rose); border-color:var(--rose); color:#fff;}
+
+  /* ---------- Productos ---------- */
+  main{max-width:1280px; margin:0 auto; padding:26px 20px 10px;}
+  .sec-title{font-family:'Fraunces',serif; font-size:26px; color:var(--rose-dark); margin-bottom:4px;}
+  .sec-sub{color:var(--muted); font-size:14px; margin-bottom:20px;}
+  .grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+  @media(min-width:760px){ .grid{grid-template-columns:repeat(3,1fr); gap:20px;} }
+  @media(min-width:1100px){ .grid{grid-template-columns:repeat(4,1fr);} }
+  .card{border:1px solid var(--line); border-radius:20px; overflow:hidden; background:#fff; display:flex; flex-direction:column; transition:transform .18s, box-shadow .18s;}
+  .card:hover{transform:translateY(-4px); box-shadow:var(--shadow-lg);}
+  .card .ph{position:relative;}
+  .card .ph img{width:100%; aspect-ratio:1/1; object-fit:cover;}
+  .pill{position:absolute; top:10px; left:10px; background:rgba(255,255,255,.94); color:var(--rose-dark); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.07em; border-radius:999px; padding:5px 10px;}
+  .card .body{padding:14px 15px 16px; display:flex; flex-direction:column; gap:6px; flex:1;}
+  .card h3{font-size:16px; line-height:1.3; font-weight:700;}
+  .card p{font-size:13px; color:var(--muted); line-height:1.5; flex:1;}
+  .price{font-size:17px; font-weight:800; color:var(--rose-dark); margin-top:2px;}
+  .price .ask{color:var(--muted); font-weight:600; font-size:14px;}
+  .addbtn{margin-top:10px; background:var(--rose); color:#fff; border:none; border-radius:12px; padding:11px; font-size:14.5px; font-weight:700; cursor:pointer; width:100%; transition:background .15s;}
+  .addbtn:hover{background:var(--rose-dark);}
+  .stepper{display:flex; margin-top:10px; align-items:center; justify-content:space-between; background:var(--rose-soft); border-radius:12px; padding:4px;}
+  .stepper button{width:38px; height:38px; border:none; border-radius:9px; background:#fff; color:var(--rose-dark); font-size:20px; font-weight:800; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.10);}
+  .stepper span{font-weight:700; font-size:13.5px; color:var(--rose-dark);}
+
+  /* ---------- Pie ---------- */
+  footer{max-width:1280px; margin:34px auto 0; padding:24px 20px 44px; text-align:center; color:var(--muted); font-size:13px; line-height:1.65; border-top:1px solid var(--line);}
+  footer a{color:var(--rose-dark); text-decoration:none; font-weight:700;}
+
+  /* ---------- Carrito lateral ---------- */
+  .overlay{position:fixed; inset:0; background:rgba(35,12,20,.52); opacity:0; pointer-events:none; transition:opacity .25s; z-index:50;}
+  .overlay.on{opacity:1; pointer-events:auto;}
+  .drawer{position:fixed; top:0; right:0; height:100dvh; width:min(420px,100vw); background:#fff; z-index:51; transform:translateX(105%); visibility:hidden; transition:transform .3s cubic-bezier(.32,.72,.24,1), visibility 0s linear .3s; display:flex; flex-direction:column; box-shadow:-18px 0 50px rgba(0,0,0,.20);}
+  .drawer.on{transform:translateX(0); visibility:visible; transition:transform .3s cubic-bezier(.32,.72,.24,1);}
+  .drawer header{padding:18px 20px 12px; border-bottom:1px solid var(--line); display:flex; align-items:flex-start; justify-content:space-between;}
+  .drawer h2{font-family:'Fraunces',serif; font-size:22px; color:var(--rose-dark);}
+  .drawer .sub{font-size:13px; color:var(--muted); margin-top:3px;}
+  .drawer .close{background:var(--rose-soft); border:none; width:36px; height:36px; border-radius:50%; font-size:19px; cursor:pointer; color:var(--rose-dark); flex:0 0 auto;}
+  .drawer .items{flex:1; overflow-y:auto; padding:8px 20px;}
+  .d-item{display:flex; gap:12px; padding:13px 0; border-bottom:1px solid var(--line); align-items:center;}
+  .d-item img{width:58px; height:58px; border-radius:12px; object-fit:cover; flex:0 0 auto;}
+  .d-item .inf{flex:1; min-width:0;}
+  .d-item .nm{font-size:14px; font-weight:700; line-height:1.3;}
+  .d-item .pr{font-size:13px; color:var(--muted); margin-top:2px;}
+  .d-item .st{display:flex; align-items:center; gap:8px;}
+  .d-item .st button{width:29px; height:29px; border:1px solid var(--line); background:#fff; border-radius:8px; font-size:16px; font-weight:800; color:var(--rose-dark); cursor:pointer;}
+  .d-item .st span{font-weight:700; min-width:16px; text-align:center;}
+  .empty{padding:34px 10px; text-align:center; color:var(--muted); font-size:14px; line-height:1.6;}
+  .drawer .foot{border-top:1px solid var(--line); padding:16px 20px 20px; background:#fff;}
+  .total{display:flex; justify-content:space-between; font-size:17px; font-weight:800; color:var(--ink);}
+  .totalnote{font-size:12px; color:var(--muted); margin-top:5px; line-height:1.5;}
+  .drawer label{font-size:13px; font-weight:700; display:block; margin:13px 0 5px;}
+  .drawer input,.drawer textarea{width:100%; border:1px solid var(--line); border-radius:11px; padding:11px 12px; font-size:15px; font-family:inherit; background:#fff;}
+  .drawer input:focus,.drawer textarea:focus{outline:2px solid var(--rose-mist); border-color:var(--rose);}
+  .err{color:#b3261e; font-size:13px; margin-top:9px; display:none;}
+  .send{margin-top:15px; width:100%; background:var(--wa); color:#fff; border:none; border-radius:13px; padding:14px; font-size:16px; font-weight:800; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;}
+  .send:hover{background:var(--wa-dark);}
+  .send svg{width:20px; height:20px; fill:#fff;}
+  .drawer .alt{margin-top:11px; text-align:center; font-size:13px; color:var(--muted);}
+  .drawer .alt a{color:var(--rose-dark); font-weight:700; text-decoration:none;}
+
+  /* ---------- Ajustes móvil ---------- */
+  @media(max-width:899px){
+    .hero .in{display:flex; flex-direction:column; align-items:stretch; gap:18px; padding:30px 20px 24px;}
+    .hero .in > div:first-child{display:contents;}
+    .hero h1{order:1; font-size:33px;}
+    .hero .tag{order:2; margin-top:0;}
+    .hero-img{order:3;}
+    .hero-img img{height:250px;}
+    .hero .ctas{order:4; margin-top:0;}
+    .hero .meta{order:5; margin-top:0;}
+  }
+  @media(max-width:640px){
+    .ribbon{font-size:12px; padding:8px 10px;}
+    .topbar .in{padding:10px 14px; gap:8px;}
+    .brand{font-size:16px; gap:7px; white-space:nowrap;}
+    .brand .fl{width:29px; height:29px; font-size:14px;}
+    .ig-link{display:none;}
+    .cart-btn{padding:9px 13px; font-size:13px; gap:6px;}
+    .cats-wrap{top:56px;}
+    .cats{padding:10px 14px;}
+    main{padding:22px 14px 8px;}
+    .grid{gap:13px;}
+    .card .body{padding:12px 12px 14px;}
+    .card h3{font-size:15px;}
+    .sec-title{font-size:23px;}
+  }
+  .price .val{font-size:19px; font-weight:800; color:var(--rose-dark);}
+  .pill.code{left:auto; right:10px; background:rgba(20,83,45,.92);}
+</style>
+</head>
+<body>
+<div class="ribbon">Muestra gratuita de tu catálogo en línea · Vigente hasta el lunes 7 de diciembre de 2026</div>
+
+<div class="topbar">
+  <div class="in">
+    <div class="brand"><span class="fl">💪</span><span>Activos Gym<small>Gimnasio · Riobamba</small></span></div>
+    <div class="top-actions">
+      <a class="ig-link" href="https://www.instagram.com/activosgymrbb" target="_blank" rel="noopener">Instagram</a>
+      <button class="cart-btn" id="cartBtn">💪 Tu inscripción <span class="badge" id="cartBadge">0</span></button>
+    </div>
+  </div>
+</div>
+
+<section class="hero">
+  <div class="in">
+    <div>
+      <h1>Una mensualidad, <em>cinco sedes para entrenar</em></h1>
+      <p class="tag">Planes claros con precios, clases de aeróbicos, bailoterapia y crossfit, y un solo pago para entrenar en las 5 sedes de Riobamba. Elige tu plan y empieza por WhatsApp.</p>
+      <div class="ctas">
+        <a class="btn btn-rose" href="#catalogo">Ver el catálogo</a>
+        <a class="btn btn-wa" href="https://wa.me/593999842535?text=Hola%2C%20Activos%20Gym.%20Quiero%20informaci%C3%B3n%20sobre%20los%20planes." target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.896 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+          WhatsApp 099 984 2535</a>
+      </div>
+      <div class="meta"><span>5 sedes en Riobamba</span><span>Aeróbicos · Bailoterapia · Crossfit</span><span>Inscripción por WhatsApp</span></div>
+    </div>
+    <div class="hero-img">
+      <img src="img/hero.jpg" alt="Sala de máquinas de Activos Gym">
+      <div class="float-card">1 mensualidad = 5 sedes<small>Juan Montalvo · 11 de Noviembre · Galería Shopping · Acacias · Salesianos</small></div>
+    </div>
+  </div>
+</section>
+
+<div class="cats-wrap"><nav class="cats" id="cats"></nav></div>
+
+<main id="catalogo">
+  <h2 class="sec-title">Nuestros planes</h2>
+  <p class="sec-sub">Todos los planes con su precio. Con cualquiera entrenas en las 5 sedes. Elige el tuyo y envía tu inscripción por WhatsApp. Los horarios de clases se confirman por WhatsApp.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>
+  Catálogo de muestra preparado por <a href="https://pixelandina.online" target="_blank" rel="noopener">PixelAndina</a> para Activos Gym · Riobamba.<br>
+  Las fotos y los precios salen de su Instagram público: en su página final ajustamos planes, precios y diseños a su gusto.<br>
+  📍 Riobamba, Ecuador · 5 sedes: Juan Montalvo, 11 de Noviembre, Galería Shopping, Acacias y Salesianos · Síguelos en <a href="https://www.instagram.com/activosgymrbb" target="_blank" rel="noopener">Instagram</a>.
+</footer>
+
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" aria-label="Tu inscripción">
+  <header>
+    <div><h2>Tu inscripción</h2><p class="sub">Revisa tu plan y envíalo por WhatsApp.<br>Te atendemos enseguida.</p></div>
+    <button class="close" id="closeDrawer" aria-label="Cerrar">×</button>
+  </header>
+  <div class="items" id="dItems"></div>
+  <div class="foot">
+    <div class="total"><span>Total</span><span id="dTotal">$0.00</span></div>
+    <p class="totalnote" id="dNote">El total es el valor de tu plan. La inscripción se confirma por WhatsApp; con tu pago accedes a entrenar en las 5 sedes.</p>
+    <label for="cname">Tu nombre</label>
+    <input id="cname" type="text" placeholder="Ej.: María Fernanda" autocomplete="name">
+    <label for="cphone">Tu teléfono *</label>
+    <input id="cphone" type="tel" placeholder="Ej.: 099 123 4567" autocomplete="tel">
+    <label for="caddr">Sede donde quieres entrenar</label>
+    <input id="caddr" type="text" placeholder="Ej.: Galería Shopping" autocomplete="street-address">
+    <label for="cnote">Nota (opcional)</label>
+    <textarea id="cnote" rows="2" placeholder="Ej.: Quiero empezar el lunes en la sede Salesianos"></textarea>
+    <p class="err" id="formErr">Escribe tu teléfono para poder contactarte por el pedido.</p>
+    <button class="send" id="sendOrder">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.896 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+      Enviar inscripción por WhatsApp</button>
+    <p class="alt">¿Solo tienes una duda? <a href="https://wa.me/593999842535" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+  </div>
+</aside>
+
+<script>
+var WA = "593999842535";
+var PRODUCTS = [
+  { id:"i1", code:"", name:"Plan Diario", cat:"Planes individuales", price:3, img:"img/a2.jpg", desc:"Un día completo de entrenamiento en cualquiera de las 5 sedes." },
+  { id:"i2", code:"", name:"Plan Semanal", cat:"Planes individuales", price:null, img:"img/a3.jpg", desc:"Una semana de entrenamiento. Precio a consultar por WhatsApp." },
+  { id:"i3", code:"", name:"Plan Quincenal", cat:"Planes individuales", price:15, img:"img/a1.jpg", desc:"15 días de acceso a las 5 sedes, con clases incluidas." },
+  { id:"i4", code:"", name:"Plan Mensual", cat:"Planes individuales", price:25, img:"img/a5.jpg", desc:"El plan de la casa: un mes completo en las 5 sedes — aeróbicos, bailoterapia y crossfit." },
+  { id:"i5", code:"", name:"Plan Bimensual", cat:"Planes individuales", price:null, img:"img/a6.jpg", desc:"Dos meses de entrenamiento. Precio a consultar por WhatsApp." },
+  { id:"i6", code:"", name:"Plan Trimestral", cat:"Planes individuales", price:60, img:"img/a3.jpg", desc:"3 meses de acceso total: constancia con mejor precio por mes." },
+  { id:"i7", code:"", name:"Plan Semestral", cat:"Planes individuales", price:110, img:"img/a2.jpg", desc:"6 meses de entrenamiento en las 5 sedes." },
+  { id:"i8", code:"", name:"Plan Anual", cat:"Planes individuales", price:200, img:"img/a1.jpg", desc:"Un año completo: el mejor valor por mes, en las 5 sedes." },
+  { id:"i9", code:"", name:"Descuento para estudiantes", cat:"Planes individuales", price:null, img:"img/a4.jpg", desc:"Descuentos especiales para grupos de estudiantes. Consulta las condiciones por WhatsApp." },
+  { id:"g1", code:"", name:"Plan grupal · 2 personas", cat:"Planes grupales", price:45, img:"img/a6.jpg", desc:"Entrena con tu pareja o tu pana. Ambas personas se registran y pagan el mismo día." },
+  { id:"g2", code:"", name:"Plan grupal · 3 personas", cat:"Planes grupales", price:65, img:"img/a5.jpg", desc:"Para grupos de 3: se registran y pagan el mismo día." },
+  { id:"g3", code:"", name:"Plan grupal · 4 personas", cat:"Planes grupales", price:85, img:"img/a6.jpg", desc:"Para grupos de 4: se registran y pagan el mismo día." },
+  { id:"g4", code:"", name:"Plan grupal · 5 personas", cat:"Planes grupales", price:100, img:"img/a1.jpg", desc:"El grupo completo entrena junto: 5 personas, un solo plan." }
+];
+var cart = {};
+var activeCat = "Todas";
+
+function byId(id){ return PRODUCTS.filter(function(p){ return p.id===id; })[0]; }
+function renderCats(){
+  var cats = ["Todas"];
+  PRODUCTS.forEach(function(p){ if(cats.indexOf(p.cat)===-1) cats.push(p.cat); });
+  document.getElementById("cats").innerHTML = cats.map(function(c){
+    return '<button data-cat="' + c + '"' + (c===activeCat ? ' class="active"' : '') + '>' + c + '</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("#cats button"), function(b){
+    b.addEventListener("click", function(){ activeCat = b.getAttribute("data-cat"); renderCats(); renderGrid(); });
+  });
+}
+function renderGrid(){
+  var list = PRODUCTS.filter(function(p){ return activeCat==="Todas" || p.cat===activeCat; });
+  document.getElementById("grid").innerHTML = list.map(function(p){
+    var qty = cart[p.id] || 0;
+    return '<article class="card">' +
+      '<div class="ph"><img src="' + p.img + '" alt="' + p.name + '" loading="lazy">' +
+      '<span class="pill">' + p.cat + '</span>' + (p.code ? '<span class="pill code">' + p.code + '</span>' : '') + '</div>' +
+      '<div class="body"><h3>' + p.name + '</h3><p>' + p.desc + '</p>' +
+      (p.price ? '<div class="price"><span class="val">$' + p.price.toFixed(2) + '</span></div>' : '<div class="price"><span class="ask">Precio a consultar</span></div>') +
+      (qty===0
+        ? '<button class="addbtn" data-add="' + p.id + '">Me interesa</button>'
+        : '<div class="stepper"><button data-dec="' + p.id + '">−</button><span>' + qty + ' en tu pedido</span><button data-inc="' + p.id + '">+</button></div>') +
+      '</div></article>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-add]"), function(b){
+    b.addEventListener("click", function(){ cart[b.getAttribute("data-add")] = 1; sync(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-inc]"), function(b){
+    b.addEventListener("click", function(){ cart[b.getAttribute("data-inc")]++; sync(); });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-dec]"), function(b){
+    b.addEventListener("click", function(){ var id=b.getAttribute("data-dec"); cart[id]--; if(cart[id]<=0) delete cart[id]; sync(); });
+  });
+}
+function count(){
+  var n=0; Object.keys(cart).forEach(function(id){ n+=cart[id]; });
+  return n;
+}
+function sync(){
+  renderGrid();
+  document.getElementById("cartBadge").textContent = count();
+  renderDrawer();
+  var t=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) t+=p.price*cart[id]; });
+  document.getElementById("dTotal").textContent = "$" + t.toFixed(2);
+}
+function renderDrawer(){
+  var box=document.getElementById("dItems");
+  if(count()===0){
+    box.innerHTML = '<div class="empty">Tu inscripción está vacía.<br>Elige un plan y aparecerá aquí.</div>';
+  } else {
+    box.innerHTML = Object.keys(cart).map(function(id){
+      var p=byId(id);
+      return '<div class="d-item"><img src="' + p.img + '" alt="">' +
+        '<div class="inf"><div class="nm">' + (p.code ? p.code + ' · ' : '') + p.name + '</div><div class="pr">' + (p.price ? '$' + (p.price*cart[id]).toFixed(2) : 'Precio a consultar') + '</div></div>' +
+        '<div class="st"><button data-sdec="' + id + '">−</button><span>' + cart[id] + '</span><button data-sinc="' + id + '">+</button></div></div>';
+    }).join("");
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sinc]"), function(b){
+      b.addEventListener("click", function(){ cart[b.getAttribute("data-sinc")]++; sync(); });
+    });
+    Array.prototype.forEach.call(box.querySelectorAll("[data-sdec]"), function(b){
+      b.addEventListener("click", function(){ var id=b.getAttribute("data-sdec"); cart[id]--; if(cart[id]<=0) delete cart[id]; sync(); });
+    });
+  }
+}
+function openDrawer(){ renderDrawer(); document.getElementById("overlay").classList.add("on"); document.getElementById("drawer").classList.add("on"); document.body.style.overflow="hidden"; }
+function closeDrawer(){ document.getElementById("overlay").classList.remove("on"); document.getElementById("drawer").classList.remove("on"); document.body.style.overflow=""; }
+document.getElementById("cartBtn").addEventListener("click", openDrawer);
+document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
+document.getElementById("overlay").addEventListener("click", closeDrawer);
+document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeDrawer(); });
+document.getElementById("sendOrder").addEventListener("click", function(){
+  var phone = document.getElementById("cphone").value.trim();
+  var err = document.getElementById("formErr");
+  if(count()===0){ err.textContent="Agrega al menos un producto a tu pedido."; err.style.display="block"; return; }
+  if(!phone){ err.textContent="Escribe tu teléfono para poder contactarte por el pedido."; err.style.display="block"; document.getElementById("cphone").focus(); return; }
+  err.style.display="none";
+  var name = document.getElementById("cname").value.trim();
+  var addr = document.getElementById("caddr").value.trim();
+  var note = document.getElementById("cnote").value.trim();
+  var lines = ["Hola, Activos Gym. Quiero inscribirme desde la página:", ""];
+  Object.keys(cart).forEach(function(id){
+    var p=byId(id);
+    lines.push("• " + cart[id] + " × " + (p.code ? p.code + " " : "") + p.name + (p.price ? " — $" + (p.price*cart[id]).toFixed(2) : " — Precio a consultar"));
+  });
+  var tot=0; Object.keys(cart).forEach(function(id){ var p=byId(id); if(p.price) tot+=p.price*cart[id]; });
+  if(tot>0){ lines.push(""); lines.push("Total: $" + tot.toFixed(2)); }
+  lines.push("");
+  if(name) lines.push("Nombre: " + name);
+  lines.push("Teléfono: " + phone);
+  if(addr) lines.push("Sede elegida: " + addr);
+  if(note) lines.push("Nota: " + note);
+  window.open("https://wa.me/" + WA + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
+});
+renderCats();
+sync();
+</script>
+</body>
+</html>
