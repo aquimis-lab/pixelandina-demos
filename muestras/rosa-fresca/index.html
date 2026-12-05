@@ -380,5 +380,16 @@ sync();
     </div>
   </div>
 </section>
-<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href*="wa.me"]');if(a&&window.umami){umami.track('clic-whatsapp');}});</script></body>
+<script>document.addEventListener('click',function(e){var a=e.target.closest('a[href*="wa.me"]');if(a&&window.umami){umami.track('clic-whatsapp');}});</script>
+<div id="bloqueo-prueba" style="position:fixed;inset:0;z-index:99999;background:#ffffff;display:none;align-items:center;justify-content:center;padding:24px;font-family:Arial,Helvetica,sans-serif;">
+  <div style="max-width:420px;text-align:center;">
+    <p style="font-size:22px;font-weight:bold;color:#1f1f23;margin:0 0 12px;">El periodo de prueba de esta muestra terminó</p>
+    <p style="font-size:15px;color:#444;line-height:1.5;margin:0 0 20px;">Comunícate con ventas y dejamos tu página funcionando de forma permanente. Actualizamos nuestros números de contacto: escríbenos a este nuevo número.</p>
+    <a href="https://wa.me/593962545589" style="display:block;background:#25D366;color:#fff;text-decoration:none;font-weight:bold;padding:12px 16px;border-radius:8px;margin-bottom:10px;">Comunícate con ventas por WhatsApp</a>
+    <a href="https://t.me/pixelandina" style="display:block;background:#229ED9;color:#fff;text-decoration:none;font-weight:bold;padding:12px 16px;border-radius:8px;">Comunícate con ventas por Telegram</a>
+    <p style="font-size:12px;color:#999;margin-top:16px;">PixelAndina · pixelandina.online</p>
+  </div>
+</div>
+<script>(function(){var vence=Date.parse("2026-12-07T05:00:00Z");function revisa(){if(Date.now()>=vence){var b=document.getElementById("bloqueo-prueba");if(b){b.style.display="flex";document.body.style.overflow="hidden";}}}revisa();setInterval(revisa,60000);})();</script>
+</body>
 </html>
