@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Feliz · Panadería y Cafetería — Carta y pedidos</title>
+<meta name="description" content="Empanadas argentinas, bollería artesanal y tartas por encargo en Alicante. Mira la carta y haz tu pedido por WhatsApp.">
+<script defer src="https://umami-pixelandina.vercel.app/script.js" data-website-id="c934eafa-502f-4fa5-98a3-7554292b8743"></script>
+<style>
+:root{--bg:#FBF5EC;--card:#FFFDF9;--ink:#3B2A1E;--muted:#8A7460;--brand:#A05C2C;--brand2:#C98A3D;--gold:#C9A227;--line:#EADBC8;--ok:#1FA855;--shadow:0 10px 30px rgba(90,55,20,.12)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+img{display:block;max-width:100%}
+header{position:sticky;top:0;z-index:50;background:rgba(251,245,236,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.head-in{max-width:1140px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:12px}
+.logo{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;color:var(--brand)}
+.logo span{display:block;font-family:inherit;font-size:10.5px;letter-spacing:2.5px;color:var(--muted);font-weight:600}
+.head-in .sp{flex:1}
+.chip-info{font-size:12.5px;color:var(--muted);display:none}
+@media(min-width:760px){.chip-info{display:block}}
+.cart-btn{position:relative;background:var(--brand);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:14.5px;font-weight:700;cursor:pointer}
+.cart-btn .n{position:absolute;top:-7px;right:-7px;background:var(--gold);color:#3B2A1E;font-size:11.5px;font-weight:800;min-width:21px;height:21px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.hero{max-width:1140px;margin:0 auto;padding:26px 18px 8px}
+.hero-card{position:relative;border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.hero-card img{width:100%;height:340px;object-fit:cover}
+.hero-txt{position:absolute;inset:auto 0 0 0;padding:44px 26px 22px;background:linear-gradient(transparent,rgba(43,26,12,.82));color:#FFF7EA}
+.hero-txt h1{font-family:Georgia,serif;font-size:clamp(27px,4.6vw,42px);line-height:1.12}
+.hero-txt p{margin-top:8px;font-size:15.5px;max-width:560px;color:#F3E3CB}
+.hero-cta{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;border-radius:999px;padding:11px 20px;font-size:14.5px;font-weight:700;text-decoration:none;cursor:pointer;border:none}
+.btn-brand{background:var(--brand);color:#fff}
+.btn-light{background:#FFF7EA;color:var(--brand)}
+.rate{max-width:1140px;margin:14px auto 0;padding:0 18px;display:flex;gap:8px;flex-wrap:wrap}
+.rate div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:13.5px;color:var(--muted)}
+.rate b{color:var(--ink)}
+.sec{max-width:1140px;margin:0 auto;padding:30px 18px 6px}
+.sec h2{font-family:Georgia,serif;font-size:26px}
+.sec .sub{color:var(--muted);font-size:14.5px;margin-top:4px}
+.cats{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.cat{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.cat.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:14px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 4px 14px rgba(90,55,20,.06);display:flex;flex-direction:column}
+.pcard img{width:100%;height:170px;object-fit:cover}
+.pcard .b{padding:13px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pcard h3{font-size:16.5px}
+.pcard p{font-size:13.5px;color:var(--muted);flex:1}
+.prow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:800;font-size:15px;color:var(--brand)}
+.price.cons{font-size:13.5px;color:var(--muted)}
+.add{background:var(--brand);color:#fff;border:none;border-radius:999px;padding:8px 15px;font-size:13.5px;font-weight:700;cursor:pointer}
+.strip{max-width:1140px;margin:26px auto 0;padding:0 18px}
+.strip-in{background:linear-gradient(120deg,#A05C2C,#C98A3D);color:#FFF7EA;border-radius:20px;padding:24px 26px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.strip-in h3{font-family:Georgia,serif;font-size:22px}
+.strip-in p{font-size:14.5px;color:#F7E8CF;max-width:520px;margin-top:4px}
+.local{display:grid;grid-template-columns:1fr;gap:16px;margin-top:16px}
+@media(min-width:820px){.local{grid-template-columns:1.1fr .9fr}}
+.local img{border-radius:18px;height:100%;min-height:240px;object-fit:cover;box-shadow:var(--shadow)}
+.local .info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.local .info h3{font-family:Georgia,serif;font-size:20px;margin-bottom:10px}
+.local .info p{font-size:14.5px;color:var(--muted);margin-bottom:8px}
+.local .info b{color:var(--ink)}
+footer{max-width:1140px;margin:34px auto 0;padding:22px 18px 110px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;text-align:center}
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(0,0,0,.25);text-decoration:none}
+.wa-float svg{width:32px;height:32px;fill:#fff}
+.cart-panel{position:fixed;top:0;right:-420px;width:min(400px,94vw);height:100dvh;background:#FFFDF9;z-index:80;box-shadow:-12px 0 34px rgba(60,35,10,.22);transition:right .3s ease;display:flex;flex-direction:column}
+.cart-panel.open{right:0}
+.cart-panel .ch{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.cart-panel .ch h3{font-family:Georgia,serif;font-size:20px}
+.cart-panel .x{background:none;border:none;font-size:24px;cursor:pointer;color:var(--muted)}
+.cart-items{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
+.citem{display:flex;gap:10px;align-items:center}
+.citem img{width:52px;height:52px;border-radius:10px;object-fit:cover}
+.citem .t{flex:1;font-size:14px}
+.citem .t small{display:block;color:var(--muted)}
+.qty{display:flex;align-items:center;gap:7px}
+.qty button{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer}
+.cart-foot{padding:16px 18px;border-top:1px solid var(--line)}
+.cart-foot .tot{display:flex;justify-content:space-between;font-size:15px;margin-bottom:12px}
+.order-btn{width:100%;background:#25D366;color:#fff;border:none;border-radius:12px;padding:14px;font-size:16px;font-weight:800;cursor:pointer}
+.empty{color:var(--muted);font-size:14.5px;text-align:center;padding:26px 8px}
+.scrim{position:fixed;inset:0;background:rgba(40,22,8,.45);z-index:70;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.trial{max-width:1140px;margin:26px auto 0;padding:0 18px}
+.trial-in{border:1.5px dashed var(--brand2);background:#FFF9EF;border-radius:16px;padding:18px 20px;text-align:center}
+.trial-in h3{font-size:16.5px;margin-bottom:6px}
+.trial-in p{font-size:14px;color:var(--muted);max-width:640px;margin:0 auto 12px}
+.trial-in .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.trial-in a{text-decoration:none}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-in">
+    <div class="logo">La Feliz<span>PANADERÍA Y CAFETERÍA · ALICANTE</span></div>
+    <div class="sp"></div>
+    <div class="chip-info">Pedidos para recoger en tienda</div>
+    <button class="cart-btn" onclick="toggleCart(true)">Mi pedido <span class="n" id="cartCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-card">
+    <img src="img/hero.jpg" alt="Mostrador de La Feliz con bollería recién horneada">
+    <div class="hero-txt">
+      <h1>Recién horneado, como en casa</h1>
+      <p>Empanadas argentinas, facturas de cada mañana y tartas por encargo en pleno Alicante. Mira la carta y haz tu pedido por WhatsApp.</p>
+      <div class="hero-cta">
+        <a class="btn btn-brand" href="#carta">Ver la carta</a>
+        <a class="btn btn-light" href="https://wa.me/34601687991?text=Hola%20La%20Feliz%2C%20quiero%20hacer%20un%20encargo" target="_blank" rel="noopener">Encargar una tarta</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="rate">
+  <div>⭐ <b>4,8</b> en Google</div>
+  <div>💬 Más de <b>1.000 reseñas</b></div>
+  <div>🥐 Bollería <b>recién horneada</b></div>
+  <div>🎂 Tartas <b>por encargo</b></div>
+</div>
+
+<section class="sec" id="carta">
+  <h2>La carta</h2>
+  <p class="sub">Elige lo que te apetezca y mándanos el pedido por WhatsApp. Te confirmamos precio y hora de recogida al momento.</p>
+  <div class="cats" id="cats"></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<div class="strip">
+  <div class="strip-in">
+    <div style="flex:1;min-width:240px">
+      <h3>¿Una tarta para celebrar?</h3>
+      <p>Hacemos tartas por encargo para cumpleaños y celebraciones. Cuéntanos la idea y la fecha, y te la preparamos.</p>
+    </div>
+    <a class="btn btn-light" href="https://wa.me/34601687991?text=Hola%20La%20Feliz%2C%20quiero%20encargar%20una%20tarta" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+  </div>
+</div>
+
+<section class="sec">
+  <h2>Nuestro local</h2>
+  <div class="local">
+    <img src="img/interior.jpg" alt="Interior de La Feliz Panadería y Cafetería">
+    <div class="info">
+      <h3>La Feliz · Panadería y Cafetería</h3>
+      <p>📍 <b>Carrer Pintor Gisbert, 10</b>, esquina Santa Felicitas · Barrio San Blas · 03005 Alicante</p>
+      <p>🕗 Martes a viernes: <b>7:30–14:00</b> y <b>17:00–20:00</b><br>Sábados y domingos: <b>8:00–14:00</b></p>
+      <p>📱 Pedidos y consultas: <b>601 687 991</b> (también por WhatsApp)</p>
+      <p>🥡 Para llevar y para disfrutar en el local. Productos artesanales, hechos con amor y siempre frescos.</p>
+      <p>🛵 También nos encuentras en <b>Glovo</b>, para disfrutar en casa.</p>
+    </div>
+  </div>
+</section>
+
+<div class="trial">
+  <div class="trial-in">
+    <h3>Esta es una muestra de tu página web</h3>
+    <p>La preparamos en PixelAndina para que veas cómo quedaría la carta de La Feliz con pedidos por WhatsApp. Las fotos y los textos se ajustan a tu gusto y los precios se completan con tu lista. Si te gusta, la dejamos funcionando de forma permanente.</p>
+    <div class="row">
+      <a class="btn btn-brand" href="https://wa.me/593962545589?text=Hola%20PixelAndina%2C%20soy%20de%20La%20Feliz%20y%20vi%20la%20muestra%20de%20mi%20p%C3%A1gina" target="_blank" rel="noopener">Hablar con PixelAndina</a>
+      <a class="btn" style="background:#229ED9;color:#fff" href="https://t.me/pixelandina" target="_blank" rel="noopener">Telegram</a>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <b>La Feliz · Panadería y Cafetería</b> — Carrer Pintor Gisbert, 10, Alicante<br>
+  Muestra de página creada por PixelAndina · pixelandina.online
+</footer>
+
+<a class="wa-float" href="https://wa.me/34601687991?text=Hola%20La%20Feliz%2C%20tengo%20una%20consulta" target="_blank" rel="noopener" aria-label="WhatsApp de La Feliz">
+  <svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg"><path d="M16 .8C7.6.8.8 7.6.8 16c0 2.7.7 5.3 2 7.6L.8 31.2l7.8-2c2.2 1.2 4.7 1.9 7.4 1.9 8.4 0 15.2-6.8 15.2-15.2S24.4.8 16 .8zm0 27.7c-2.4 0-4.7-.6-6.7-1.9l-.5-.3-5 1.3 1.3-4.8-.3-.5c-1.3-2.1-2-4.5-2-7C2.8 8.1 8.6 2.4 16 2.4S29.2 8.1 29.2 16 23.4 28.5 16 28.5zm8.3-10.6c-.5-.2-2.7-1.3-3.1-1.5-.4-.2-.7-.2-1 .2-.3.5-1.2 1.5-1.4 1.7-.3.2-.5.3-1 .1-.5-.2-1.9-.7-3.7-2.3-1.4-1.2-2.3-2.7-2.5-3.2-.3-.5 0-.7.2-1l1-1.2c.2-.3.2-.5.3-.8.1-.3 0-.6-.1-.8-.1-.2-1-2.5-1.4-3.4-.4-.9-.8-.8-1-.8h-.9c-.3 0-.8.1-1.3.8-.5.6-1.9 1.8-1.9 4.7s2 5.6 2.3 6c.3.4 3.9 6 9.6 8.4.6.3 1.1.4 1.5.6 1.7.7 3.2.6 4.4.4.7-.1 2.7-.9 3.3-2 .6-1.1.6-2 .4-2.2-.1-.2-.4-.3-.9-.5z"/></svg>
+</a>
+
+<div class="scrim" id="scrim" onclick="toggleCart(false)"></div>
+<aside class="cart-panel" id="cartPanel">
+  <div class="ch"><h3>Tu pedido</h3><button class="x" onclick="toggleCart(false)">×</button></div>
+  <div class="cart-items" id="cartItems"></div>
+  <div class="cart-foot">
+    <div class="tot"><span>Total</span><b id="cartTotal">A consultar</b></div>
+    <button class="order-btn" onclick="sendOrder()">Enviar pedido por WhatsApp</button>
+  </div>
+</aside>
+
+<script>
+var WA='34601687991';
+var CATS=['Todo','Empanadas y salados','Bollería','Tartas y postres','Cafetería'];
+var PRODUCTS=[
+ {n:'Empanadas argentinas de carne',c:'Empanadas y salados',p:null,img:'img/emp-carne.jpg',d:'Las favoritas de la casa: carne jugosa con huevo y aceitunas, con el repulgue de siempre.'},
+ {n:'Empanadas argentinas de pollo',c:'Empanadas y salados',p:null,img:'img/emp-pollo.jpg',d:'Pollo con verduras, bien doradas al horno. Para comer aquí o para llevar.'},
+ {n:'Tostada con tomate y café con leche',c:'Cafetería',p:null,img:'img/cafe-tostada.jpg',d:'El desayuno de cada día: tostada con tomate y aceite, y tu café con leche.'},
+ {n:'Medialunas y facturas',c:'Bollería',p:null,img:'img/medialunas.jpg',d:'Recién horneadas cada mañana: medialunas, vigilantes y facturas surtidas.'},
+ {n:'Medialuna con crema y chocolate',c:'Bollería',p:null,img:'img/croissant.jpg',d:'Nuestra medialuna estrella, con crema y virutas de chocolate.'},
+ {n:'Triangulitos de turrón',c:'Bollería',p:null,img:'img/turron.jpg',d:'El dulce de la casa: triangulitos de turrón artesano, perfectos con el café.'},
+ {n:'Medialunas XL',c:'Bollería',p:null,img:'img/medialuna-xl.jpg',d:'Para los amantes de las medialunas: las nuestras en tamaño extra grande.'},
+ {n:'Medialuna rellena de pistacho',c:'Bollería',p:null,img:'img/pistacho.jpg',d:'Rellena de crema de pistacho. Una de las favoritas de la casa.'},
+ {n:'Alfajores de maicena',c:'Bollería',p:null,img:'img/alfajores.jpg',d:'Los clásicos argentinos: dulce de leche y coco rallado en los bordes.'},
+ {n:'Tartaletas de frambuesa',c:'Tartas y postres',p:null,img:'img/tart-frambuesa.jpg',d:'Base crujiente y frambuesas frescas con su brillo de fruta.'},
+ {n:'Mousse de frutos rojos',c:'Tartas y postres',p:null,img:'img/mousse-frutos.jpg',d:'Individual, con glaseado de frutos del bosque y frambuesa fresca.'},
+ {n:'Pastelitos de coco',c:'Tartas y postres',p:null,img:'img/pastel-coco.jpg',d:'Crema suave y coco rallado, como los de siempre.'},
+ {n:'Domos de chocolate',c:'Tartas y postres',p:null,img:'img/domo-choco.jpg',d:'Mousse de chocolate con glaseado blanco y virutas de chocolate.'},
+ {n:'Tarta de limón',c:'Tartas y postres',p:null,img:'img/tarta-limon.jpg',d:'Con merengue tostado en espiral. Fresca y ligera.'},
+ {n:'Cheesecake de frutos rojos',c:'Tartas y postres',p:null,img:'img/cheesecake.jpg',d:'Cremosa, con coulis y frutos rojos frescos.'},
+ {n:'Tarta de chocolate por capas',c:'Tartas y postres',p:null,img:'img/tarta-choco.jpg',d:'Capas de chocolate con coco rallado. También completa por encargo.'}
+];
+var cart={};
+var catsEl=document.getElementById('cats'),gridEl=document.getElementById('grid');
+CATS.forEach(function(c,i){
+  var b=document.createElement('button');b.className='cat'+(i===0?' on':'');b.textContent=c;
+  b.onclick=function(){document.querySelectorAll('.cat').forEach(function(x){x.classList.remove('on')});b.classList.add('on');render(c)};
+  catsEl.appendChild(b);
+});
+function render(cat){
+  gridEl.innerHTML='';
+  PRODUCTS.forEach(function(pr,idx){
+    if(cat!=='Todo'&&pr.c!==cat)return;
+    var card=document.createElement('article');card.className='pcard';
+    card.innerHTML='<img src="'+pr.img+'" alt="'+pr.n+'"><div class="b"><h3>'+pr.n+'</h3><p>'+pr.d+'</p><div class="prow"><span class="price cons">Precio a consultar</span><button class="add">Añadir</button></div></div>';
+    card.querySelector('.add').onclick=function(){addToCart(idx)};
+    gridEl.appendChild(card);
+  });
+}
+function addToCart(i){cart[i]=(cart[i]||0)+1;renderCart()}
+function chQty(i,d){cart[i]=(cart[i]||0)+d;if(cart[i]<=0)delete cart[i];renderCart()}
+function cartCount(){return Object.values(cart).reduce(function(a,b){return a+b},0)}
+function renderCart(){
+  document.getElementById('cartCount').textContent=cartCount();
+  var box=document.getElementById('cartItems');box.innerHTML='';
+  var keys=Object.keys(cart);
+  if(!keys.length){box.innerHTML='<div class="empty">Tu pedido está vacío.<br>Añade lo que te apetezca de la carta.</div>';return}
+  keys.forEach(function(k){
+    var pr=PRODUCTS[k];
+    var row=document.createElement('div');row.className='citem';
+    row.innerHTML='<img src="'+pr.img+'" alt=""><div class="t">'+pr.n+'<small>Precio a consultar</small></div>';
+    var q=document.createElement('div');q.className='qty';
+    q.innerHTML='<button aria-label="Quitar">−</button><b>'+cart[k]+'</b><button aria-label="Añadir">+</button>';
+    q.children[0].onclick=function(){chQty(k,-1)};
+    q.children[2].onclick=function(){chQty(k,1)};
+    row.appendChild(q);box.appendChild(row);
+  });
+}
+function toggleCart(open){
+  document.getElementById('cartPanel').classList.toggle('open',open);
+  document.getElementById('scrim').classList.toggle('on',open);
+}
+function sendOrder(){
+  var keys=Object.keys(cart);
+  if(!keys.length){alert('Añade al menos un producto a tu pedido.');return}
+  var lines=['Hola La Feliz, quiero hacer un pedido:',''];
+  keys.forEach(function(k){lines.push('• '+cart[k]+' × '+PRODUCTS[k].n)});
+  lines.push('','Me confirmáis precios y hora de recogida, por favor. ¡Gracias!');
+  window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
+render('Todo');renderCart();
+document.addEventListener('click',function(e){
+  var a=e.target.closest?e.target.closest('a[href*="wa.me"]'):null;
+  if(a&&window.umami){try{umami.track('clic-whatsapp')}catch(_){}}
+});
+</script>
+
+<div id="bloqueo-prueba" style="display:none;position:fixed;inset:0;background:#FFFDF9;z-index:9999;align-items:center;justify-content:center;padding:24px">
+  <div style="max-width:440px;text-align:center">
+    <h2 style="font-family:Georgia,serif;font-size:24px;margin-bottom:10px">El periodo de prueba de esta muestra terminó</h2>
+    <p style="color:#8A7460;font-size:15px;margin-bottom:20px">Comunícate con ventas y dejamos tu página funcionando de forma permanente. Actualizamos nuestros números de contacto: escríbenos a este nuevo número.</p>
+    <a href="https://wa.me/593962545589" target="_blank" rel="noopener" style="display:block;background:#25D366;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:14px;margin-bottom:10px">Comunícate con ventas por WhatsApp</a>
+    <a href="https://t.me/pixelandina" target="_blank" rel="noopener" style="display:block;background:#229ED9;color:#fff;text-decoration:none;font-weight:800;border-radius:12px;padding:14px">Comunícate con ventas por Telegram</a>
+    <p style="margin-top:16px;font-size:12.5px;color:#8A7460">PixelAndina · pixelandina.online</p>
+  </div>
+</div>
+<script>
+(function(){var T=Date.parse('2026-12-09T05:00:00Z');function chk(){if(Date.now()>=T){var b=document.getElementById('bloqueo-prueba');if(b){b.style.display='flex';document.body.style.overflow='hidden'}}}chk();setInterval(chk,60000)})();
+</script>
+</body>
+</html>
