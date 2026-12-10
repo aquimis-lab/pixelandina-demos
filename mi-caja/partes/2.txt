@@ -1,0 +1,639 @@
+      '<button type="button" class="btn sec" data-act="go" data-v="gastos">' + icon("cash") + 'Registrar un gasto</button>' +
+      '<button type="button" class="btn sec" data-act="go" data-v="reportes">' + icon("chart") + 'Ver reportes</button>' +
+      '</div></div>' +
+    '</div></div>' +
+    '<div class="fab-cta"><button type="button" class="btn huge" data-act="go" data-v="vender">' + icon("plus") + 'Venta</button></div>';
+}
+function menuCard(view, ic, title, desc){
+  return '<button type="button" class="menu-card" data-act="go" data-v="' + esc(view) + '">' +
+    '<span class="iconbox">' + icon(ic) + '</span><span><span class="t">' + esc(title) + '</span>' +
+    '<span class="d">' + esc(desc) + '</span></span><span class="chev" aria-hidden="true">›</span></button>';
+}
+
+/* ---------- Datos de ejemplo (solo si la persona los pide) ---------- */
+function seedExample(){
+  if (hasRealData()){ showToast("Ya tienes datos propios, por eso no se carga el ejemplo."); return; }
+  var now = Date.now(), DIA = 86400000;
+  S = emptyState(); S.example = true;
+  S.settings = { negocio:"Tienda La Esquina (Ejemplo)", dueno:"Doña Rosa", telefono:"", minStock:5 };
+  var P = [
+    ["Arroz 1 kg",125,95,18,"fundas","Víveres"],["Aceite 1 litro",285,230,4,"botellas","Víveres"],
+    ["Huevos cubeta de 30",450,380,6,"cubetas","Víveres"],["Leche 1 litro",115,90,12,"fundas","Lácteos"],
+    ["Pan enrollado",25,15,40,"unidades","Panadería"],["Gaseosa 1,35 litros",150,115,9,"botellas","Bebidas"],
+    ["Atún en lata",165,135,3,"latas","Víveres"],["Detergente 1 kg",320,260,7,"fundas","Limpieza"],
+    ["Queso criollo 500 g",275,220,0,"unidades","Lácteos"]
+  ].map(function(x){
+    return { id:uid(), name:x[0], price:x[1], cost:x[2], stock:x[3], min:5, unit:x[4], cat:x[5], code:"", active:true, created:now-20*DIA };
+  });
+  S.products = P;
+  var C = ["María Fernanda","Don Carlos","Vecina Lucía"].map(function(n){
+    return { id:uid(), name:n, phone:"", note:"Cliente de ejemplo", created:now-20*DIA };
+  });
+  S.customers = C;
+  function item(p, q){ return { pid:p.id, name:p.name, price:p.price, cost:p.cost, qty:q, unit:p.unit }; }
+  function venta(ts, items, type, c, method){
+    S.sales.push({ id:uid(), ts:ts, items:items, type:type, method:method||"Efectivo",
+      customerId: c ? c.id : "", total: sum(items, function(i){return Math.round(i.price*i.qty);}),
+      voided:false, voidReason:"" });
+  }
+  venta(now-9*DIA, [item(P[0],2), item(P[1],1)], "fiado", C[1]);
+  venta(now-3*DIA, [item(P[2],1), item(P[4],8)], "fiado", C[0]);
+  venta(now-1*DIA, [item(P[5],2), item(P[6],2)], "contado", null);
+  venta(now-1*DIA, [item(P[0],1), item(P[3],2)], "contado", null, "Transferencia");
+  venta(now-3*3600000, [item(P[4],10), item(P[3],1)], "contado", null);
+  venta(now-1*3600000, [item(P[7],1)], "fiado", C[2]);
+  S.payments.push({ id:uid(), ts:now-2*3600000, customerId:C[0].id, amount:300, method:"Efectivo",
+    note:"Abono de ejemplo", voided:false, voidReason:"" });
+  S.expenses.push({ id:uid(), ts:now-1*DIA, date:dateKey(new Date(now-1*DIA)), kind:"compra", cat:"Mercadería",
+    amount:3850, desc:"Compra en el mercado (ejemplo)", provider:"Mercado central", method:"Efectivo",
+    productId:"", qtyAdded:0, voided:false, voidReason:"" });
+  audit("Se cargaron los datos de ejemplo.");
+  save(); go("inicio");
+  showToast("Ejemplo cargado. Puedes borrarlo con un toque, arriba.");
+}
+function deleteExample(){
+  var snap = snapshot();
+  S = emptyState();
+  audit("Se borraron los datos de ejemplo.");
+  drafts = {}; save(); saveDrafts(); go("inicio");
+  showToast("Ejemplo borrado. Tu caja quedó limpia para empezar.", snap);
+}
+
+/* ---------- Vender ---------- */
+function cart(){ if (!Array.isArray(drafts.cart)) drafts.cart = []; return drafts.cart; }
+function cartTotal(){ return sum(cart(), function(i){ return Math.round(i.price * i.qty); }); }
+function cartSheet(withPay){
+  var c = cart();
+  if (!c.length) return "";
+  return '<section class="sheet" id="venta-curso" aria-label="Venta en curso"><h3 style="margin-top:0">Venta en curso</h3>' +
+    '<p class="small muted">Se guarda sola: si cierras la app, al volver seguirá aquí.</p>' +
+    (ui.sellError ? '<p class="err" role="alert">' + esc(ui.sellError) + '</p>' : '') +
+    '<ul class="list">' + c.map(function(it, i){
+      return '<li><div class="item"><span class="grow"><span class="t">' + esc(it.name) + '</span>' +
+        '<span class="d" style="display:block">' + esc(money(it.price)) + ' cada uno · ' + esc(money(Math.round(it.price*it.qty))) + '</span></span>' +
+        '<span class="qty"><button type="button" data-act="cart-minus" data-i="' + i + '" aria-label="Quitar uno de ' + esc(it.name) + '">−</button>' +
+        '<span class="n">' + esc(qtyTxt(it.qty)) + '</span>' +
+        '<button type="button" data-act="cart-plus" data-i="' + i + '" aria-label="Agregar uno de ' + esc(it.name) + '">+</button></span></div></li>';
+    }).join("") + '</ul>' +
+    '<div class="total-line"><span style="font-weight:800;font-size:18px">Total</span><span class="num">' + esc(money(cartTotal())) + '</span></div>' +
+    (withPay ?
+      '<fieldset><legend>Si es contado, ¿cómo te pagan?</legend><div class="chips">' +
+      ["Efectivo","Transferencia"].map(function(m){
+        return '<button type="button" class="chip" data-act="sell-method" data-v="' + m + '" aria-pressed="' + (ui.sellMethod===m) + '">' + m + '</button>';
+      }).join("") + '</div></fieldset>' +
+      '<div class="row"><button type="button" class="btn huge" data-act="save-contado">' + icon("cash") + 'Contado</button>' +
+      '<button type="button" class="btn huge sec" data-act="ir-fiado">' + icon("book") + 'Fiado</button></div>' +
+      '<button type="button" class="btn ghost" data-act="cart-clear">Vaciar esta venta</button>'
+      : '') +
+    '</section>';
+}
+function vVender(){
+  if (ui.sellMode === "fiado" && cart().length) return vVenderFiado();
+  var q = norm(ui.q);
+  var todos = frequentProducts();
+  var lista = q ? todos.filter(function(p){ return norm(p.name + " " + (p.code||"") + " " + (p.cat||"")).indexOf(q) >= 0; }).slice(0,30)
+                : todos.slice(0,12);
+  var d = draftOf("rapida", { monto:"", descripcion:"" });
+  var productosHtml;
+  if (!todos.length){
+    productosHtml = '<div class="note"><p style="margin:0"><strong>Todavía no tienes productos cargados.</strong> ' +
+      'No importa: vende ahora solo por el monto, aquí abajo. Cuando quieras, carga tus productos para vender con dos toques.</p></div>';
+  } else if (!lista.length){
+    productosHtml = '<div class="empty"><p class="big">No encontré «' + esc(ui.q) + '»</p>' +
+      '<p class="muted">Revisa cómo está escrito, o vende por el monto con la venta rápida.</p></div>';
+  } else {
+    productosHtml = '<div class="section-head"><h3>' + (q ? "Resultados" : "Los de siempre") + '</h3></div>' +
+      '<div class="grid2">' + lista.map(function(p){
+        var e = stockState(p);
+        return '<button type="button" class="prod-btn" data-act="add-product" data-id="' + esc(p.id) + '">' +
+          '<span class="t">' + esc(p.name) + '</span><span class="p">' + esc(money(p.price)) + '</span>' +
+          '<span class="d">' + (e.key==="ok" ? "Quedan " + esc(qtyTxt(p.stock)) : '<span class="tag ' + e.cls + '">' + esc(e.label) + " · " + esc(qtyTxt(p.stock)) + '</span>') +
+          '</span></button>';
+      }).join("") + '</div>' +
+      (!q && todos.length > 12 ? '<p class="small muted">Tienes ' + todos.length + ' productos. Usa el buscador para encontrar los demás.</p>' : '');
+  }
+  return '<h2>Vender</h2><p class="muted">Toca el producto y luego <strong>Contado</strong> o <strong>Fiado</strong>. Así de rápido.</p>' +
+    (ui.sellError && !cart().length ? '<p class="err" role="alert">' + esc(ui.sellError) + '</p>' : '') +
+    (todos.length ? searchBar("Buscar un producto…") : '') +
+    '<div class="cols"><div>' + productosHtml +
+      '<div class="sheet"><h3 style="margin-top:0">Venta rápida por monto</h3>' +
+      '<p class="muted small">Para lo que no está en tu lista: escribe el monto y listo.</p>' +
+      '<form data-form="rapida" data-draft="rapida" novalidate>' +
+      field("Monto en dólares","monto",d.monto,'class="money" inputmode="decimal" autocomplete="off" placeholder="8,00"') +
+      field("¿Qué vendiste? (opcional)","descripcion",d.descripcion,'maxlength="80" autocomplete="off" placeholder="Ejemplo: funda de pan y leche"') +
+      '<div class="stack"><button type="submit" class="btn sec">' + icon("plus") + 'Agregar a la venta</button></div></form></div>' +
+    '</div><div>' +
+      (cart().length ? cartSheet(true)
+        : '<div class="empty"><p class="big">Tu venta está vacía</p><p class="muted">Toca un producto o escribe un monto para empezar.</p></div>') +
+    '</div></div>' +
+    (cart().length ? '<div class="fab-cta"><button type="button" class="btn huge" data-act="ir-carrito">' +
+      icon("cash") + 'Cobrar ' + esc(money(cartTotal())) + ' · ' + cart().length +
+      (cart().length===1 ? " renglón" : " renglones") + '</button></div>' : '');
+}
+function vVenderFiado(){
+  var q = norm(ui.q);
+  var clientes = S.customers.filter(function(c){ return !q || norm(c.name).indexOf(q) >= 0; })
+    .slice().sort(function(a,b){ return a.name.localeCompare(b.name,"es"); });
+  var d = draftOf("cliente-rapido", { nombre:"", telefono:"" });
+  var elegido = customer(ui.sellCustomer);
+  return backBtn("vender","Volver a la venta") +
+    '<h2>¿A quién le fías ' + esc(money(cartTotal())) + '?</h2>' +
+    (ui.sellError ? '<p class="err" role="alert">' + esc(ui.sellError) + '</p>' : '') +
+    '<div class="cols"><div>' +
+    (S.customers.length ? searchBar("Buscar un cliente…") : '') +
+    (clientes.length ? '<ul class="list">' + clientes.map(function(c){
+        var saldo = customerBalance(c.id);
+        return '<li><button type="button" class="item" data-act="pick-customer" data-id="' + esc(c.id) + '" aria-pressed="' + (ui.sellCustomer===c.id) + '">' +
+          avatar(c.name) + '<span class="grow"><span class="t">' + esc(c.name) + '</span>' +
+          '<span class="d" style="display:block">' + (saldo>0 ? "Ya debe " + esc(money(saldo)) : "Está al día") + '</span></span>' +
+          (ui.sellCustomer===c.id ? '<span class="tag info">Elegido</span>' : '') + '</button></li>';
+      }).join("") + '</ul>'
+      : '<div class="empty"><p class="big">' + (S.customers.length ? "No encontré ese cliente" : "Aún no tienes clientes") + '</p>' +
+        '<p class="muted">Créalo aquí mismo, sin salir de la venta.</p></div>') +
+    '<div class="sheet"><h3 style="margin-top:0">Cliente nuevo</h3>' +
+    '<form data-form="cliente-rapido" data-draft="cliente-rapido" novalidate>' +
+    field("Nombre","nombre",d.nombre,'maxlength="80" autocomplete="name" placeholder="Ejemplo: María Fernanda"') +
+    field("WhatsApp (opcional)","telefono",d.telefono,'type="tel" inputmode="tel" autocomplete="tel" placeholder="099 123 4567"',"Sirve para recordarle la deuda con un toque.") +
+    '<div class="stack"><button type="submit" class="btn sec">' + icon("user") + 'Crear cliente y guardar el fiado</button></div></form></div>' +
+    '</div><div>' + cartSheet(false) +
+    (elegido ? '<div class="stack"><button type="button" class="btn huge" data-act="save-fiado">' + icon("check") +
+        'Guardar fiado de ' + esc(elegido.name) + '</button></div>'
+      : '<p class="note">Elige un cliente de la lista o crea uno nuevo para guardar el fiado.</p>') +
+    '</div></div>';
+}
+function addToCart(p){
+  ui.sellError = "";
+  var c = cart();
+  var it = null;
+  c.forEach(function(x){ if (x.pid === p.id) it = x; });
+  var actual = it ? it.qty : 0;
+  if (actual >= p.stock){
+    ui.sellError = p.stock <= 0
+      ? "«" + p.name + "» está agotado. Repón el stock en Productos o vende por el monto con la venta rápida."
+      : "Solo quedan " + qtyTxt(p.stock) + " " + (p.unit||"unidades") + " de «" + p.name + "» y ya están en la venta. Baja la cantidad o repón el stock en Productos.";
+    render(); return;
+  }
+  var paso = Math.min(1, round3(p.stock - actual));
+  if (it) it.qty = round3(it.qty + paso);
+  else c.push({ pid:p.id, name:p.name, price:p.price, cost:p.cost, qty:paso, unit:p.unit||"" });
+  saveDrafts(); render();
+}
+function saveSale(type, customerId){
+  var c = cart();
+  if (!c.length){ ui.sellError = "La venta está vacía. Agrega un producto o un monto primero."; render(); return; }
+  for (var i=0;i<c.length;i++){
+    if (c[i].pid){
+      var p = product(c[i].pid);
+      if (!p || p.stock < c[i].qty){
+        ui.sellError = "No alcanza el stock de «" + c[i].name + "»: quedan " + (p ? qtyTxt(p.stock) : "0") +
+          " y la venta pide " + qtyTxt(c[i].qty) + ". Baja la cantidad con el botón − o repón el stock en Productos.";
+        ui.sellMode = ""; render(); return;
+      }
+    }
+  }
+  var snap = snapshot();
+  c.forEach(function(it){ if (it.pid){ var p = product(it.pid); p.stock = round3(p.stock - it.qty); } });
+  var venta = { id:uid(), ts:Date.now(), items:JSON.parse(JSON.stringify(c)), total:cartTotal(),
+    type:type, method: type==="contado" ? ui.sellMethod : "", customerId: customerId || "",
+    voided:false, voidReason:"" };
+  S.sales.push(venta);
+  drafts.cart = []; ui.sellMode = ""; ui.sellCustomer = ""; ui.sellError = "";
+  save(); saveDrafts();
+  var cli = customer(customerId);
+  var texto = "Venta guardada: " + money(venta.total) + " — " +
+    (type==="fiado" ? "Fiado de " + (cli ? cli.name : "cliente") + ". Ahora debe " + money(customerBalance(customerId)) + "."
+                    : "Contado en " + venta.method.toLowerCase() + ".");
+  showSuccess("Venta guardada", texto,
+    '<button type="button" class="btn huge" data-act="go" data-v="vender">' + icon("plus") + 'Registrar otra venta</button>' +
+    '<button type="button" class="btn sec" data-act="go" data-v="inicio">Volver al inicio</button>');
+  showToast(texto, snap);
+}
+
+/* ---------- Productos e inventario ---------- */
+function vProductos(){
+  var q = norm(ui.q);
+  var cats = [];
+  S.products.forEach(function(p){ if (p.cat && cats.indexOf(p.cat) < 0) cats.push(p.cat); });
+  cats.sort(function(a,b){ return a.localeCompare(b,"es"); });
+  var lista = S.products.filter(function(p){
+    if (ui.filter === "bajo" && !(p.active!==false && stockState(p).key==="bajo")) return false;
+    if (ui.filter === "agotados" && !(p.active!==false && stockState(p).key==="agotado")) return false;
+    if (ui.filter === "todos" && p.active === false) return false;
+    if (ui.filter === "inactivos" && p.active !== false) return false;
+    if (ui.cat && p.cat !== ui.cat) return false;
+    return !q || norm(p.name + " " + (p.code||"") + " " + (p.cat||"")).indexOf(q) >= 0;
+  }).slice().sort(function(a,b){ return a.name.localeCompare(b.name,"es"); });
+  var totalLista = lista.length; lista = lista.slice(0, 100);
+  var activos = S.products.filter(function(p){return p.active!==false;});
+  var valor = sum(activos, function(p){ return Math.round((p.cost==null?p.price:p.cost) * Math.max(0,p.stock)); });
+  var head = '<h2>Productos</h2><p class="muted">' + activos.length + ' productos activos · mercadería en bodega por unos <strong>' + esc(money(valor)) + '</strong>.</p>';
+  if (!S.products.length){
+    return head + '<div class="empty"><p class="big">Aún no tienes productos</p>' +
+      '<p class="muted">Carga lo que más vendes, con su precio y cuánto tienes. Después vender será tocar dos botones.</p>' +
+      '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="producto-form">' + icon("plus") + 'Agregar mi primer producto</button></div></div>';
+  }
+  return head + searchBar("Buscar por nombre o código…") +
+    chips([["todos","Todos"],["bajo","Stock bajo"],["agotados","Agotados"],["inactivos","Desactivados"]], ui.filter, "filter") +
+    (cats.length ? '<label for="filtro-cat">Categoría</label><select id="filtro-cat" data-change="cat">' +
+      '<option value="">Todas las categorías</option>' +
+      cats.map(function(c){ return '<option value="' + esc(c) + '"' + (ui.cat===c?" selected":"") + '>' + esc(c) + '</option>'; }).join("") +
+      '</select>' : '') +
+    (lista.length ? '<ul class="list">' + lista.map(function(p){
+        var e = stockState(p);
+        return '<li><button type="button" class="item" data-act="go" data-v="producto" data-id="' + esc(p.id) + '">' +
+          '<span class="iconbox ' + (e.key==="agotado"?"red":e.key==="bajo"?"amber":"") + '">' + icon("box") + '</span>' +
+          '<span class="grow"><span class="t">' + esc(p.name) + '</span>' +
+          '<span class="d" style="display:block">' + esc(p.cat||"Sin categoría") + ' · quedan ' + esc(qtyTxt(p.stock)) + ' ' + esc(p.unit||"unidades") + '</span>' +
+          (p.active===false ? '<span class="tag info">Desactivado</span>' : '<span class="tag ' + e.cls + '">' + esc(e.label) + '</span>') +
+          '</span><span class="amt">' + esc(money(p.price)) + '</span></button></li>';
+      }).join("") + '</ul>'
+      : '<div class="empty"><p class="big">Nada por aquí</p><p class="muted">' +
+        (q ? "Ningún producto coincide con «" + esc(ui.q) + "». Prueba con otra palabra." : "Ningún producto en este filtro. Eso puede ser buena noticia.") +
+        '</p></div>') +
+    (totalLista > 100 ? '<p class="small muted">Se muestran 100 de ' + totalLista + '. Usa el buscador para llegar directo.</p>' : '') +
+    '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="producto-form">' + icon("plus") + 'Agregar producto</button>' +
+    '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(catalogWaLink()) + '">' + icon("chat") + 'Compartir catálogo por WhatsApp</a></div>' +
+    '<p class="small muted">El catálogo se abre ya escrito en tu WhatsApp; tú eliges a quién enviarlo.</p>';
+}
+function catalogWaLink(){
+  var negocio = S.settings.negocio || "Mi tienda";
+  var lineas = S.products.filter(function(p){ return p.active!==false && p.stock > 0; })
+    .slice().sort(function(a,b){ return (a.cat||"").localeCompare(b.cat||"","es") || a.name.localeCompare(b.name,"es"); })
+    .slice(0,60).map(function(p){ return "• " + p.name + " — " + money(p.price); });
+  var texto = "Hola, este es el catálogo de " + negocio + ":\n\n" +
+    (lineas.length ? lineas.join("\n") : "Pregúntanos por lo que necesitas.") +
+    "\n\nEscríbenos y te lo dejamos listo. ¡Gracias!";
+  return "https://wa.me/?text=" + encodeURIComponent(texto);
+}
+function vProducto(){
+  var p = product(ui.id);
+  if (!p) return backBtn("productos","Volver a productos") + '<div class="empty"><p class="big">Este producto ya no está</p></div>';
+  var e = stockState(p);
+  var vendidos = 0, ingresos = 0;
+  liveSales().forEach(function(v){ v.items.forEach(function(it){
+    if (it.pid === p.id){ vendidos += it.qty; ingresos += Math.round(it.price*it.qty); } });});
+  var movs = S.audit.filter(function(a){ return a.ref === p.id; }).slice().reverse().slice(0,8);
+  var d = draftOf("stock-" + p.id, { tipo:"entrada", cantidad:"", motivo:"" });
+  return backBtn("productos","Volver a productos") +
+    '<div class="cols"><div><section class="sheet"><p class="small muted" style="margin:0">' + esc(p.cat||"Sin categoría") +
+    (p.code ? " · código " + esc(p.code) : "") + '</p><h2 style="margin-top:4px">' + esc(p.name) + '</h2>' +
+    '<p><span class="num-big">' + esc(money(p.price)) + '</span> <span class="muted">precio de venta</span></p>' +
+    '<p><span class="tag ' + (p.active===false?"info":e.cls) + '">' + (p.active===false?"Desactivado":esc(e.label)) + '</span> ' +
+    '<strong>Quedan ' + esc(qtyTxt(p.stock)) + ' ' + esc(p.unit||"unidades") + '</strong> · aviso cuando bajen de ' + esc(qtyTxt(p.min)) + '</p>' +
+    '<table><tbody>' +
+    '<tr><td>Costo</td><td class="r">' + (p.cost==null ? "No registrado" : esc(money(p.cost))) + '</td></tr>' +
+    (p.cost==null ? '' : '<tr><td>Ganas por unidad</td><td class="r"><strong>' + esc(money(p.price-p.cost)) + '</strong></td></tr>') +
+    '<tr><td>Vendido en total</td><td class="r">' + esc(qtyTxt(vendidos)) + ' · ' + esc(money(ingresos)) + '</td></tr>' +
+    '</tbody></table>' +
+    '<div class="stack"><button type="button" class="btn" data-act="go" data-v="producto-form" data-id="' + esc(p.id) + '">Editar producto</button>' +
+    (p.active===false
+      ? '<button type="button" class="btn sec" data-act="activar-producto" data-id="' + esc(p.id) + '">Volver a activar</button>'
+      : '<button type="button" class="btn danger" data-act="desactivar-producto" data-id="' + esc(p.id) + '">Desactivar producto</button>') +
+    '</div><p class="small muted">Desactivar no borra nada: el historial de ventas queda guardado.</p></section>' +
+    (movs.length ? '<h3>Movimientos de este producto</h3><ul class="list">' + movs.map(function(a){
+        return '<li><div class="item"><span class="iconbox">' + icon("clock") + '</span><span class="grow"><span class="t">' + esc(a.text) + '</span>' +
+          '<span class="d" style="display:block">' + esc(fechaCorta(a.ts)) + ' · ' + esc(horaTxt(a.ts)) + (a.reason ? " · " + esc(a.reason) : "") + '</span></span></div></li>';
+      }).join("") + '</ul>' : '') +
+    '</div><div><section class="sheet"><h3 style="margin-top:0">Ajustar el stock</h3>' +
+    '<p class="muted small">Llegó mercadería, se dañó algo o el conteo no cuadra: déjalo registrado con su motivo.</p>' +
+    '<form data-form="stock" data-draft="stock-' + esc(p.id) + '" data-id="' + esc(p.id) + '" novalidate>' +
+    '<fieldset><legend>¿Entra o sale?</legend><div class="radios">' +
+      radio("tipo","entrada","Entrada","cart",d.tipo) + radio("tipo","salida","Salida","box",d.tipo) +
+    '</div></fieldset>' +
+    field("Cantidad","cantidad",d.cantidad,'inputmode="decimal" autocomplete="off" placeholder="10"') +
+    field("Motivo","motivo",d.motivo,'maxlength="120" autocomplete="off" placeholder="Ejemplo: compra del martes"') +
+    '<div class="stack"><button type="submit" class="btn sec">Guardar ajuste</button></div></form></section></div></div>';
+}
+function radio(name, value, label, ic, current){
+  return '<label class="radio" style="margin:0"><input type="radio" name="' + esc(name) + '" value="' + esc(value) + '"' +
+    (current===value ? " checked" : "") + '><span>' + (ic ? icon(ic) : "") + esc(label) + '</span></label>';
+}
+function vProductoForm(){
+  var p = ui.id ? product(ui.id) : null;
+  var key = "producto-" + (p ? p.id : "nuevo");
+  var d = draftOf(key, p ? {
+      nombre:p.name, precio:moneyInput(p.price), costo:moneyInput(p.cost), stock:qtyTxt(p.stock),
+      minimo:qtyTxt(p.min), unidad:p.unit||"unidades", categoria:p.cat||"", codigo:p.code||""
+    } : { nombre:"", precio:"", costo:"", stock:"", minimo:String(S.settings.minStock||5),
+          unidad:"unidades", categoria:"", codigo:"" });
+  return backBtn(p ? "producto" : "productos", "Volver", p ? p.id : "") +
+    '<div class="narrow"><h2>' + (p ? "Editar producto" : "Nuevo producto") + '</h2>' +
+    '<p class="muted">Lo que escribas se guarda solo como borrador, aunque cierres la app.</p>' +
+    '<form data-form="producto" data-draft="' + esc(key) + '" data-id="' + esc(p ? p.id : "") + '" novalidate>' +
+    field("Nombre del producto","nombre",d.nombre,'maxlength="80" autocomplete="off" placeholder="Ejemplo: Arroz 1 kg"') +
+    field("Precio de venta en dólares","precio",d.precio,'class="money" inputmode="decimal" autocomplete="off" placeholder="1,25"') +
+    field("¿Cuántos tienes ahora?","stock",d.stock,'inputmode="decimal" autocomplete="off" placeholder="20"') +
+    '<details' + (p ? " open" : "") + '><summary>Más detalles (costo, aviso, categoría)</summary><div class="body">' +
+    field("Costo en dólares (opcional)","costo",d.costo,'inputmode="decimal" autocomplete="off" placeholder="0,95"',"Con el costo, los reportes calculan tu ganancia.") +
+    field("Avisarme cuando queden","minimo",d.minimo,'inputmode="decimal" autocomplete="off"') +
+    field("Unidad","unidad",d.unidad,'maxlength="30" autocomplete="off" placeholder="unidades, fundas, kilos…"') +
+    field("Categoría (opcional)","categoria",d.categoria,'maxlength="40" autocomplete="off" placeholder="Víveres, bebidas, limpieza…"') +
+    field("Código (opcional)","codigo",d.codigo,'maxlength="40" autocomplete="off"') +
+    '</div></details>' +
+    '<div class="stack"><button type="submit" class="btn huge">' + icon("check") + (p ? "Guardar cambios" : "Guardar producto") + '</button></div>' +
+    '</form></div>';
+}
+
+/* ---------- Fiado y clientes ---------- */
+function reminderText(c){
+  var negocio = S.settings.negocio || "la tienda";
+  return "Hola " + c.name + ", te escribo de " + negocio + ". Tu cuenta del fiado va en " +
+    money(customerBalance(c.id)) + ". Cuando puedas pasar a abonar, te lo agradezco mucho. ¡Gracias por tu confianza!";
+}
+function vFiado(){
+  var q = norm(ui.q);
+  var filas = S.customers.map(function(c){
+    return { c:c, saldo:customerBalance(c.id), desde:oldestDebtTs(c.id) };
+  }).filter(function(x){
+    if (ui.filter === "deuda" && x.saldo <= 0) return false;
+    if (ui.filter === "aldia" && x.saldo > 0) return false;
+    return !q || norm(x.c.name).indexOf(q) >= 0;
+  }).sort(function(a,b){ return b.saldo-a.saldo || a.c.name.localeCompare(b.c.name,"es"); });
+  var total = sum(S.customers, function(c){ return Math.max(0, customerBalance(c.id)); });
+  var head = '<h2>Fiado</h2><p class="muted">Te deben en total <strong>' + esc(money(total)) + '</strong>. ' +
+    'Toca un cliente para ver su cuenta, cobrar un abono o recordarle por WhatsApp.</p>';
+  if (!S.customers.length){
+    return head + '<div class="empty"><p class="big">Aún no fías a nadie</p>' +
+      '<p class="muted">Cuando fíes tu primera venta, el cliente y su deuda aparecerán aquí, sin cuaderno y sin olvidos.</p>' +
+      '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="cliente-form">' + icon("user") + 'Agregar un cliente</button></div></div>';
+  }
+  return head + searchBar("Buscar un cliente…") +
+    chips([["todos","Todos"],["deuda","Con deuda"],["aldia","Al día"]], ui.filter, "filter") +
+    (filas.length ? '<ul class="list">' + filas.map(function(x){
+        var viejo = x.desde && diasDesde(x.desde) >= 7;
+        return '<li><button type="button" class="item" data-act="go" data-v="cliente" data-id="' + esc(x.c.id) + '">' +
+          avatar(x.c.name) + '<span class="grow"><span class="t">' + esc(x.c.name) + '</span>' +
+          '<span class="d" style="display:block">' +
+          (x.saldo>0 ? "Deuda " + esc(antiguedad(x.desde)) + (viejo ? " · conviene recordar" : "") : "Sin deuda pendiente") +
+          '</span></span>' +
+          (x.saldo>0 ? '<span style="text-align:right"><span class="tag ' + (viejo?"bad":"warn") + '">Debe</span><br><span class="amt">' + esc(money(x.saldo)) + '</span></span>'
+                     : '<span class="tag ok">Al día</span>') +
+          '</button></li>';
+      }).join("") + '</ul>'
+      : '<div class="empty"><p class="big">Nada por aquí</p><p class="muted">' +
+        (q ? "Ningún cliente coincide con «" + esc(ui.q) + "»." : "Nadie en este filtro.") + '</p></div>') +
+    '<div class="stack"><button type="button" class="btn sec" data-act="go" data-v="cliente-form">' + icon("user") + 'Agregar cliente</button></div>';
+}
+function vCliente(){
+  var c = customer(ui.id);
+  if (!c) return backBtn("fiado","Volver al fiado") + '<div class="empty"><p class="big">Este cliente ya no está</p></div>';
+  var saldo = customerBalance(c.id), desde = oldestDebtTs(c.id), tel = waPhone(c.phone);
+  var movs = [];
+  S.sales.filter(function(v){ return v.type==="fiado" && v.customerId===c.id; })
+    .forEach(function(v){ movs.push({ ts:v.ts, tipo:"venta", v:v }); });
+  S.payments.filter(function(p){ return p.customerId===c.id; })
+    .forEach(function(p){ movs.push({ ts:p.ts, tipo:"abono", p:p }); });
+  movs.sort(function(a,b){ return b.ts-a.ts; });
+  var fiadoTotal = sum(liveSales().filter(function(v){return v.type==="fiado"&&v.customerId===c.id;}), function(v){return v.total;});
+  var abonado = fiadoTotal - saldo;
+  var pct = fiadoTotal > 0 ? Math.max(0, Math.min(100, Math.round(abonado*100/fiadoTotal))) : 100;
+  return backBtn("fiado","Volver al fiado") +
+    '<div class="cols"><div><section class="sheet">' +
+    '<div style="display:flex;gap:14px;align-items:center">' + avatar(c.name) +
+    '<div><h2 style="margin:0">' + esc(c.name) + '</h2><p class="muted small" style="margin:0">' +
+    esc(c.phone || "Sin WhatsApp registrado") + (c.note ? " · " + esc(c.note) : "") + '</p></div></div>' +
+    (saldo > 0
+      ? '<p style="margin-top:16px"><span class="tag ' + (desde && diasDesde(desde)>=7 ? "bad" : "warn") + '">Debe</span> ' +
+        '<span class="num-big">' + esc(money(saldo)) + '</span></p>' +
+        '<p class="muted">Deuda ' + esc(antiguedad(desde)) + ' (desde el ' + esc(fechaCorta(desde)) + ').</p>'
+      : '<p style="margin-top:16px"><span class="tag ok">Al día</span> <span class="num-big">' + esc(money(0)) + '</span></p>' +
+        '<p class="muted">Este cliente no te debe nada.</p>') +
+    (fiadoTotal > 0 ? '<p class="small muted">Ha pagado ' + esc(money(abonado)) + ' de ' + esc(money(fiadoTotal)) + ' fiados (' + pct + ' %).</p>' +
+      '<div class="progress" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : '') +
+    '<div class="stack">' +
+    (saldo > 0 ? '<button type="button" class="btn huge" data-act="go" data-v="abono" data-id="' + esc(c.id) + '">' + icon("cash") + 'Registrar abono</button>' : '') +
+    (saldo > 0 ? (tel
+      ? '<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/' + tel + '?text=' + encodeURIComponent(reminderText(c)) + '">' +
+        icon("chat") + 'Recordar la deuda por WhatsApp</a>'
+      : '<p class="note">Este cliente no tiene WhatsApp registrado. Agrégalo al editar, o copia el mensaje y envíaselo como quieras.</p>' +
+        '<button type="button" class="btn sec" data-act="copy-recordatorio" data-id="' + esc(c.id) + '">Copiar el mensaje de recordatorio</button>') : '') +
+    '<button type="button" class="btn sec" data-act="go" data-v="cliente-form" data-id="' + esc(c.id) + '">Editar cliente</button>' +
+    '</div></section></div>' +
+    '<div><div class="section-head"><h3>Su cuenta, completa</h3></div>' +
+    (movs.length ? '<ul class="list">' + movs.map(function(m){
+        if (m.tipo === "venta") return saleRow(m.v);
+        var p = m.p;
+        return '<li><div class="item"><span class="iconbox green">' + icon("check") + '</span>' +
+          '<span class="grow"><span class="t">Abono en ' + esc((p.method||"Efectivo").toLowerCase()) + '</span>' +
+          '<span class="d" style="display:block">' + esc(fechaCorta(p.ts)) + ' · ' + esc(horaTxt(p.ts)) + (p.note ? " · " + esc(p.note) : "") + '</span>' +
+          (p.voided ? '<span class="tag bad">Anulado' + (p.voidReason ? ": " + esc(p.voidReason) : "") + '</span>' : '<span class="tag ok">Pagó</span>') +
+          '</span><span class="amt">− ' + esc(money(p.amount)) + '</span></div>' +
+          (p.voided ? '' : '<details><summary>Comprobante o anular este abono</summary><div class="body">' +
+            '<div class="stack"><button type="button" class="btn sec" data-act="comprobante" data-id="' + esc(p.id) + '">Descargar comprobante (imagen)</button></div>' +
+            '<form data-form="anular-abono" data-id="' + esc(p.id) + '" novalidate>' +
+            field("Motivo para anular","motivo","","maxlength=\"120\" placeholder=\"Ejemplo: me equivoqué de cliente\"") +
+            '<div class="stack"><button type="submit" class="btn danger">Anular abono</button></div></form></div></details>') +
+          '</li>';
+      }).join("") + '</ul>'
+      : '<div class="empty"><p class="big">Cuenta en blanco</p><p class="muted">Todavía no le has fiado nada.</p></div>') +
+    '</div></div>';
+}
+function vClienteForm(){
+  var c = ui.id ? customer(ui.id) : null;
+  var key = "cliente-" + (c ? c.id : "nuevo");
+  var d = draftOf(key, c ? { nombre:c.name, telefono:c.phone||"", nota:c.note||"" }
+                         : { nombre:"", telefono:"", nota:"" });
+  return backBtn(c ? "cliente" : "fiado", "Volver", c ? c.id : "") +
+    '<div class="narrow"><h2>' + (c ? "Editar cliente" : "Nuevo cliente") + '</h2>' +
+    '<form data-form="cliente" data-draft="' + esc(key) + '" data-id="' + esc(c ? c.id : "") + '" novalidate>' +
+    field("Nombre","nombre",d.nombre,'maxlength="80" autocomplete="name" placeholder="Ejemplo: María Fernanda"') +
+    field("WhatsApp (opcional)","telefono",d.telefono,'type="tel" inputmode="tel" autocomplete="tel" placeholder="099 123 4567"',"Con el número, el recordatorio de deuda sale con un toque.") +
+    field("Nota (opcional)","nota",d.nota,'maxlength="160" autocomplete="off" placeholder="Ejemplo: vive frente al parque, paga los viernes"') +
+    '<div class="stack"><button type="submit" class="btn huge">' + icon("check") + 'Guardar cliente</button></div>' +
+    '</form></div>';
+}
+function vAbono(){
+  var c = customer(ui.id);
+  if (!c) return backBtn("fiado","Volver al fiado");
+  var saldo = customerBalance(c.id);
+  var key = "abono-" + c.id;
+  var d = draftOf(key, { monto:"", metodo:"Efectivo", nota:"" });
+  return backBtn("cliente","Volver a su cuenta",c.id) +
+    '<div class="narrow"><h2>Abono de ' + esc(c.name) + '</h2>' +
+    '<section class="sheet"><p style="margin:0"><span class="tag warn">Debe</span> <span class="num-big">' + esc(money(saldo)) + '</span></p>' +
+    '<button type="button" class="btn ghost" data-act="abono-todo" data-id="' + esc(c.id) + '">Va a pagar todo (' + esc(money(saldo)) + ')</button></section>' +
+    '<form data-form="abono" data-draft="' + esc(key) + '" data-id="' + esc(c.id) + '" novalidate>' +
+    field("¿Cuánto abona? En dólares","monto",d.monto,'class="money" inputmode="decimal" autocomplete="off" placeholder="10,00"') +
+    '<fieldset><legend>¿Cómo te paga?</legend><div class="radios">' +
+      radio("metodo","Efectivo","Efectivo","cash",d.metodo) + radio("metodo","Transferencia","Transferencia","chat",d.metodo) +
+    '</div></fieldset>' +
+    field("Nota (opcional)","nota",d.nota,'maxlength="160" autocomplete="off" placeholder="Ejemplo: abono de la quincena"') +
+    '<div class="stack"><button type="submit" class="btn huge">' + icon("check") + 'Guardar abono</button></div>' +
+    '</form></div>';
+}
+function receiptText(p){
+  var c = customer(p.customerId), negocio = S.settings.negocio || "Mi tienda";
+  var saldo = customerBalance(p.customerId);
+  return "Comprobante de abono — " + negocio + "\n" +
+    "Cliente: " + (c ? c.name : "") + "\n" +
+    "Abono: " + money(p.amount) + " en " + (p.method||"Efectivo").toLowerCase() + "\n" +
+    "Fecha: " + fechaCorta(p.ts) + ", " + horaTxt(p.ts) + "\n" +
+    (saldo > 0 ? "Saldo que queda: " + money(saldo) : "Cuenta al día. ¡Gracias!") +
+    "\nGracias por tu pago.";
+}
+function downloadReceipt(p){
+  var c = customer(p.customerId), negocio = S.settings.negocio || "Mi tienda";
+  var saldo = customerBalance(p.customerId);
+  var cv = document.createElement("canvas"); cv.width = 820; cv.height = 620;
+  var x = cv.getContext("2d");
+  x.fillStyle = "#ffffff"; x.fillRect(0,0,820,620);
+  var g = x.createLinearGradient(0,0,820,140);
+  g.addColorStop(0,"#312e81"); g.addColorStop(.6,"#4338ca"); g.addColorStop(1,"#6d28d9");
+  x.fillStyle = g; x.fillRect(0,0,820,150);
+  x.fillStyle = "#ffffff"; x.font = "800 40px system-ui, sans-serif";
+  x.fillText("Comprobante de abono", 48, 70);
+  x.font = "400 28px system-ui, sans-serif"; x.fillStyle = "#d6d3f5";
+  x.fillText(String(negocio).slice(0,42), 48, 115);
+  x.fillStyle = "#475569"; x.font = "700 24px system-ui, sans-serif";
+  x.fillText("CLIENTE", 48, 215);
+  x.fillStyle = "#172033"; x.font = "800 38px system-ui, sans-serif";
+  x.fillText(String(c ? c.name : "").slice(0,34), 48, 262);
+  x.fillStyle = "#475569"; x.font = "700 24px system-ui, sans-serif";
+  x.fillText("ABONO RECIBIDO", 48, 330);
+  x.fillStyle = "#166534"; x.font = "850 64px system-ui, sans-serif";
+  x.fillText(money(p.amount), 48, 398);
+  x.fillStyle = "#172033"; x.font = "400 28px system-ui, sans-serif";
+  x.fillText("En " + (p.method||"Efectivo").toLowerCase() + " · " + fechaCorta(p.ts) + ", " + horaTxt(p.ts), 48, 452);
+  x.font = "800 30px system-ui, sans-serif";
+  x.fillText(saldo > 0 ? "Saldo que queda: " + money(saldo) : "Cuenta al día. ¡Gracias!", 48, 512);
+  x.strokeStyle = "#c7cdd9"; x.setLineDash([8,8]); x.beginPath(); x.moveTo(48,548); x.lineTo(772,548); x.stroke();
+  x.fillStyle = "#475569"; x.font = "400 23px system-ui, sans-serif";
+  x.fillText("Gracias por tu pago · Mi Caja de PixelAndina", 48, 588);
+  cv.toBlob(function(blob){
+    if (!blob){ showToast("No se pudo crear la imagen en este navegador."); return; }
+    downloadBlob(blob, "comprobante-abono-" + dateKey(new Date(p.ts)) + ".png");
+    showToast("Comprobante descargado como imagen.");
+  }, "image/png");
+}
+function downloadBlob(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function copyText(text, okMsg){
+  function fallback(){
+    var t = document.createElement("textarea");
+    t.value = text; t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try{ document.execCommand("copy"); showToast(okMsg); }
+    catch(e){ showToast("No se pudo copiar. Mantén presionado el texto para copiarlo a mano."); }
+    t.remove();
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ showToast(okMsg); }, fallback);
+  } else fallback();
+}
+
+/* ---------- Más, gastos y compras ---------- */
+function vMas(){
+  return '<h2>Más</h2><p class="muted">El resto de tu caja: gastos, reportes, historial y ajustes.</p>' +
+    '<div class="menu-grid">' +
+      menuCard("gastos","cash","Gastos y compras","Mercadería, arriendo, luz: lo que sale de la caja.") +
+      menuCard("reportes","chart","Reportes","Cuánto vendiste, cuánto ganaste y qué se mueve más.") +
+      menuCard("cierre","clock","Cerrar el día","El resumen de hoy y si el efectivo cuadra.") +
+      menuCard("historial","clock","Historial","Ventas, anulaciones y ajustes. Nada se borra sin rastro.") +
+      menuCard("ajustes","gear","Ajustes","Tu negocio, respaldo de datos e instalar la app.") +
+      menuCard("ayuda","help","Ayuda","Preguntas frecuentes y soporte por WhatsApp.") +
+    '</div>' +
+    '<div class="note"><p style="margin:0"><strong>Tus datos viven en este teléfono.</strong> ' +
+    'Haz un respaldo de vez en cuando en Ajustes: es un archivo tuyo, que puedes guardar donde quieras.</p></div>';
+}
+var EXPENSE_CATS = [
+  ["Mercadería","cart"],["Arriendo","home2"],["Luz y agua","bulb"],["Transporte","truck"],
+  ["Ayudante","user"],["Comida","food"],["Otros","tag"]
+];
+function catIcon(cat){
+  for (var i=0;i<EXPENSE_CATS.length;i++) if (EXPENSE_CATS[i][0] === cat) return EXPENSE_CATS[i][1];
+  return "tag";
+}
+function vGastos(){
+  var q = norm(ui.q);
+  var lista = S.expenses.filter(function(e){
+    if (ui.expFilter === "gasto" && e.kind !== "gasto") return false;
+    if (ui.expFilter === "compra" && e.kind !== "compra") return false;
+    return !q || norm((e.desc||"") + " " + (e.cat||"") + " " + (e.provider||"")).indexOf(q) >= 0;
+  }).slice().sort(function(a,b){ return b.date.localeCompare(a.date) || b.ts-a.ts; });
+  var mes = reportData(periodRange("mes"));
+  var head = '<h2>Gastos y compras</h2><p class="muted">Este mes ha salido de la caja <strong>' + esc(money(mes.gastosTotal)) + '</strong>.</p>';
+  if (!S.expenses.length){
+    return head + '<div class="empty"><p class="big">Aún no registras gastos</p>' +
+      '<p class="muted">Anota la mercadería, el arriendo y la luz. Así sabrás si la tienda de verdad está dejando.</p>' +
+      '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="gasto-form">' + icon("plus") + 'Registrar mi primer gasto</button></div></div>';
+  }
+  return head + searchBar("Buscar un gasto…") +
+    chips([["todos","Todos"],["gasto","Gastos"],["compra","Compras"]], ui.expFilter, "exp-filter") +
+    (lista.length ? '<ul class="list">' + lista.slice(0,80).map(function(e){
+        var p = e.productId ? product(e.productId) : null;
+        return '<li><div class="item"><span class="iconbox amber">' + icon(catIcon(e.cat)) + '</span>' +
+          '<span class="grow"><span class="t">' + esc(e.desc || e.cat) + '</span>' +
+          '<span class="d" style="display:block">' + esc(e.cat) + ' · ' + esc(fechaCorta(e.date)) +
+          (e.provider ? " · " + esc(e.provider) : "") +
+          (p && e.qtyAdded ? " · sumó " + esc(qtyTxt(e.qtyAdded)) + " a " + esc(p.name) : "") + '</span>' +
+          (e.voided ? '<span class="tag bad">Anulado' + (e.voidReason ? ": " + esc(e.voidReason) : "") + '</span>'
+                    : '<span class="tag info">' + (e.kind==="compra" ? "Compra" : "Gasto") + ' · ' + esc(e.method||"Efectivo") + '</span>') +
+          '</span><span class="amt">− ' + esc(money(e.amount)) + '</span></div>' +
+          (e.voided ? '' : '<details><summary>Editar o anular</summary><div class="body">' +
+            '<div class="stack"><button type="button" class="btn sec" data-act="go" data-v="gasto-form" data-id="' + esc(e.id) + '">Editar</button></div>' +
+            '<form data-form="anular-gasto" data-id="' + esc(e.id) + '" novalidate>' +
+            field("Motivo para anular","motivo","","maxlength=\"120\" placeholder=\"Ejemplo: lo registré dos veces\"") +
+            '<div class="stack"><button type="submit" class="btn danger">Anular con motivo</button></div></form></div></details>') +
+          '</li>';
+      }).join("") + '</ul>'
+      : '<div class="empty"><p class="big">Nada por aquí</p><p class="muted">' +
+        (q ? "Ningún gasto coincide con «" + esc(ui.q) + "»." : "Nada en este filtro todavía.") + '</p></div>') +
+    '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="gasto-form">' + icon("plus") + 'Registrar gasto o compra</button></div>';
+}
+function vGastoForm(){
+  var e = ui.id ? byId(S.expenses, ui.id) : null;
+  var key = "gasto-" + (e ? e.id : "nuevo");
+  var d = draftOf(key, e ? {
+      monto:moneyInput(e.amount), tipo:e.kind, categoria:e.cat, fecha:e.date, descripcion:e.desc||"",
+      proveedor:e.provider||"", metodo:e.method||"Efectivo", producto:e.productId||"", cantidad:e.qtyAdded?qtyTxt(e.qtyAdded):""
+    } : { monto:"", tipo:"gasto", categoria:"Mercadería", fecha:dateKey(), descripcion:"",
+          proveedor:"", metodo:"Efectivo", producto:"", cantidad:"" });
+  var activos = S.products.filter(function(p){ return p.active!==false; });
+  return backBtn("gastos","Volver a gastos") +
+    '<div class="narrow"><h2>' + (e ? "Editar gasto o compra" : "Gasto o compra") + '</h2>' +
+    '<form data-form="gasto" data-draft="' + esc(key) + '" data-id="' + esc(e ? e.id : "") + '" novalidate>' +
+    field("Monto en dólares","monto",d.monto,'class="money" inputmode="decimal" autocomplete="off" placeholder="25,00"') +
+    '<fieldset><legend>¿Qué es?</legend><div class="radios">' +
+      radio("tipo","gasto","Gasto","cash",d.tipo) + radio("tipo","compra","Compra","cart",d.tipo) +
+    '</div></fieldset>' +
+    '<fieldset><legend>Categoría</legend><div class="radios cats">' +
+      EXPENSE_CATS.map(function(c){ return radio("categoria", c[0], c[0], c[1], d.categoria); }).join("") +
+    '</div></fieldset>' +
+    field("Fecha","fecha",d.fecha,'type="date"') +
+    field("Descripción","descripcion",d.descripcion,'maxlength="120" autocomplete="off" placeholder="Ejemplo: compra de arroz y aceite"') +
+    '<details' + (e ? " open" : "") + '><summary>Más detalles (proveedor, stock, pago)</summary><div class="body">' +
+    field("Proveedor (opcional)","proveedor",d.proveedor,'maxlength="80" autocomplete="off"') +
+    '<fieldset><legend>Pagado con</legend><div class="radios">' +
+      radio("metodo","Efectivo","Efectivo","cash",d.metodo) + radio("metodo","Transferencia","Transferencia","chat",d.metodo) +
+    '</div></fieldset>' +
+    (activos.length ?
+      '<label for="f-producto">Si es compra, ¿a qué producto le sumo stock? (opcional)</label>' +
+      '<select id="f-producto" name="producto"><option value="">A ninguno</option>' +
+      activos.map(function(p){ return '<option value="' + esc(p.id) + '"' + (d.producto===p.id?" selected":"") + '>' + esc(p.name) + ' (quedan ' + esc(qtyTxt(p.stock)) + ')</option>'; }).join("") +
+      '</select>' + fErr("producto") +
+      field("Cantidad que entra","cantidad",d.cantidad,'inputmode="decimal" autocomplete="off" placeholder="20"')
+      : '<p class="small muted">Cuando tengas productos cargados, una compra podrá sumarle stock aquí mismo.</p>') +
+    '</div></details>' +
+    '<div class="stack"><button type="submit" class="btn huge">' + icon("check") + 'Guardar</button></div>' +
+    '</form></div>';
+}
+
+/* ---------- Reportes y cierre ---------- */
+function kpi(label, cents, ctx, cls){
+  return '<div class="stat ' + (cls||"") + '"><span class="lbl">' + esc(label) + '</span>' +
+    '<div class="num">' + esc(money(cents)) + '</div><div class="ctx">' + esc(ctx) + '</div></div>';
+}
+function vReportes(){
+  var r = periodRange(ui.report), d = reportData(r);
+  var vendido = d.contado + d.fiado;
+  var maxTop = d.top.length ? d.top[0].total : 0;
+  var porCat = {};
+  d.gastos.forEach(function(e){ porCat[e.cat] = (porCat[e.cat]||0) + e.amount; });
+  var cats = Object.keys(porCat).sort(function(a,b){ return porCat[b]-porCat[a]; });
+  return '<h2>Reportes</h2><p class="muted">' + esc(r.label) + '. Números para decidir, sin adornos.</p>' +
+    chips([["hoy","Hoy"],["semana","Esta semana"],["mes","Este mes"],["rango","Fechas"]], ui.report, "report") +
+    (ui.report
