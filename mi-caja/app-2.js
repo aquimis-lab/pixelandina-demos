@@ -24,7 +24,7 @@ function vAbono(){
     '<section class="sheet"><p style="margin:0"><span class="tag warn">Debe</span> <span class="num-big">' + esc(money(saldo)) + '</span></p>' +
     '<button type="button" class="btn ghost" data-act="abono-todo" data-id="' + esc(c.id) + '">Va a pagar todo (' + esc(money(saldo)) + ')</button></section>' +
     '<form data-form="abono" data-draft="' + esc(key) + '" data-id="' + esc(c.id) + '" novalidate>' +
-    field("¿Cuánto abona? En dólares","monto",d.monto,'class="money" inputmode="decimal" autocomplete="off" placeholder="10,00"') +
+    field("¿Cuánto abona? En dólares","monto",d.monto,'class="money" inputmode="decimal" autocomplete="off" placeholder="Escribe el monto"') +
     '<fieldset><legend>¿Cómo te paga?</legend><div class="radios">' +
       radio("metodo","Efectivo","Efectivo","cash",d.metodo) + radio("metodo","Transferencia","Transferencia","chat",d.metodo) +
     '</div></fieldset>' +
@@ -96,6 +96,14 @@ function copyText(text, okMsg){
   } else fallback();
 }
 
+function shareText(text, title, okMsg){
+  if (navigator.share){
+    navigator.share({ title:title, text:text }).catch(function(e){
+      if (!e || e.name !== "AbortError") copyText(text, okMsg);
+    });
+  } else copyText(text, okMsg);
+}
+
 /* ---------- Más, gastos y compras ---------- */
 function vMas(){
   return '<h2>Más</h2><p class="muted">El resto de tu caja: gastos, reportes, historial y ajustes.</p>' +
@@ -161,7 +169,7 @@ function vGastoForm(){
   var d = draftOf(key, e ? {
       monto:moneyInput(e.amount), tipo:e.kind, categoria:e.cat, fecha:e.date, descripcion:e.desc||"",
       proveedor:e.provider||"", metodo:e.method||"Efectivo", producto:e.productId||"", cantidad:e.qtyAdded?qtyTxt(e.qtyAdded):""
-    } : { monto:"", tipo:"gasto", categoria:"Mercadería", fecha:dateKey(), descripcion:"",
+    } : { monto:"", tipo:"gasto", categoria:"", fecha:dateKey(), descripcion:"",
           proveedor:"", metodo:"Efectivo", producto:"", cantidad:"" });
   var activos = S.products.filter(function(p){ return p.active!==false; });
   return backBtn("gastos","Volver a gastos") +
@@ -173,7 +181,7 @@ function vGastoForm(){
     '</div></fieldset>' +
     '<fieldset><legend>Categoría</legend><div class="radios cats">' +
       EXPENSE_CATS.map(function(c){ return radio("categoria", c[0], c[0], c[1], d.categoria); }).join("") +
-    '</div></fieldset>' +
+    '</div>' + fErr("categoria") + '</fieldset>' +
     field("Fecha","fecha",d.fecha,'type="date"') +
     field("Descripción","descripcion",d.descripcion,'maxlength="120" autocomplete="off" placeholder="Ejemplo: compra de arroz y aceite"') +
     '<details' + (e ? " open" : "") + '><summary>Más detalles (proveedor, stock, pago)</summary><div class="body">' +
@@ -203,7 +211,7 @@ function vReportes(){
   var vendido = d.contado + d.fiado;
   var maxTop = d.top.length ? d.top[0].total : 0;
   var porCat = {};
-  d.gastos.forEach(function(e){ porCat[e.cat] = (porCat[e.cat]||0) + e.amount; });
+  d.gastos.forEach(function(e){ var cat = normalizeExpenseCat(e.cat); porCat[cat] = (porCat[cat]||0) + e.amount; });
   var cats = Object.keys(porCat).sort(function(a,b){ return porCat[b]-porCat[a]; });
   return '<h2>Reportes</h2><p class="muted">' + esc(r.label) + '. Números para decidir, sin adornos.</p>' +
     chips([["hoy","Hoy"],["semana","Esta semana"],["mes","Este mes"],["rango","Fechas"]], ui.report, "report") +
@@ -236,7 +244,7 @@ function vReportes(){
         (d.top.length ? d.top.slice(0,8).map(function(t){
             var w = maxTop ? Math.max(4, Math.round(t.total*100/maxTop)) : 0;
             return '<div class="bar-row"><div style="display:flex;justify-content:space-between;gap:12px">' +
-              '<strong>' + esc(t.name) + '</strong><span><strong>' + esc(money(t.total)) + '</strong> · ' + esc(qtyTxt(t.qty)) + ' vendidos</span></div>' +
+              '<strong>' + esc(t.name) + '</strong><span><strong>' + esc(money(t.total)) + '</strong> · ' + esc(qtyTxt(t.qty)) + (t.qty===1 ? ' vendido' : ' vendidos') + '</span></div>' +
               '<div class="bar-track" aria-hidden="true"><div class="bar-fill" style="width:' + w + '%"></div></div></div>';
           }).join("") : '<p class="muted">Sin ventas en el período.</p>') +
         '</section></div><div>' +
@@ -298,7 +306,8 @@ function vCierre(){
   S.closures.forEach(function(x){ if (x.date === key) previo = x; });
   var d = draftOf("cierre-" + key, { contado: previo && previo.efectivoContado!=null ? moneyInput(previo.efectivoContado) : "" });
   var tel = waPhone(S.settings.telefono);
-  var link = "https://wa.me/" + (tel || "") + "?text=" + encodeURIComponent(cierreTexto(key, c, null, null));
+  ui.shareText = cierreTexto(key, c, null, null);
+  var link = tel ? "https://wa.me/" + tel + "?text=" + encodeURIComponent(ui.shareText) : "";
   return backBtn("reportes","Volver a reportes") +
     '<div class="cols"><div><h2>Cerrar el día</h2>' +
     '<p class="muted">' + esc(fechaLarga(key)) + '. Si ayer no cerraste, no pasa nada: nadie te bloquea.</p>' +
@@ -316,8 +325,11 @@ function vCierre(){
     '<form data-form="cierre" data-draft="cierre-' + key + '" novalidate>' +
     field("Efectivo que contaste","contado",d.contado,'class="money" inputmode="decimal" autocomplete="off" placeholder="0,00"',"Si lo dejas vacío, el cierre se guarda igual.") +
     '<div class="stack"><button type="submit" class="btn huge">' + icon("check") + 'Guardar el cierre de hoy</button></div></form>' +
-    '<div class="stack"><a class="btn wa" target="_blank" rel="noopener" href="' + esc(link) + '">' + icon("chat") + 'Enviar el resumen por WhatsApp</a></div>' +
-    '<p class="small muted">' + (tel ? "Se abre dirigido al WhatsApp del negocio." : "Se abre ya escrito; tú eliges a quién enviarlo. En Ajustes puedes poner el número del negocio.") + '</p>' +
+    '<div class="stack">' + (tel
+      ? '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(link) + '">' + icon("chat") + 'Enviar el resumen por WhatsApp</a>'
+      : '<button type="button" class="btn wa" data-act="share-cierre">' + icon("chat") + 'Compartir o copiar el resumen</button>' +
+        '<button type="button" class="btn sec" data-act="go" data-v="ajustes">Guardar el WhatsApp del negocio</button>') + '</div>' +
+    '<p class="small muted">' + (tel ? "Se abre dirigido al WhatsApp del negocio." : "Todavía no guardaste el WhatsApp del negocio: comparte o copia el resumen, o guarda el número en Ajustes para enviarlo directo.") + '</p>' +
     '</section></div></div>';
 }
 
@@ -335,7 +347,7 @@ function vHistorial(){
         '<p class="muted">Cada venta quedará aquí con su detalle, también las anuladas.</p></div>';
   } else {
     var movs = S.audit.filter(function(a){ return !q || norm(a.text + " " + (a.reason||"")).indexOf(q) >= 0; })
-      .slice().reverse().slice(0,150);
+      .slice().sort(function(a,b){ return b.ts-a.ts; }).slice(0,150);
     cuerpo = movs.length ? '<ul class="list">' + movs.map(function(a){
         return '<li><div class="item"><span class="iconbox">' + icon("clock") + '</span><span class="grow">' +
           '<span class="t">' + esc(a.text) + '</span><span class="d" style="display:block">' +
@@ -343,7 +355,7 @@ function vHistorial(){
           '</span></span></div></li>';
       }).join("") + '</ul>'
       : '<div class="empty"><p class="big">Sin movimientos importantes</p>' +
-        '<p class="muted">Anulaciones, ajustes de stock, cambios de precio e importaciones quedarán escritos aquí.</p></div>';
+        '<p class="muted">Ventas, fiados, abonos, gastos, cierres, clientes, anulaciones y ajustes importantes quedarán escritos aquí.</p></div>';
   }
   return '<h2>Historial</h2><p class="muted">Nada de plata desaparece sin rastro.</p>' +
     searchBar(ui.hist === "ventas" ? "Buscar una venta o un cliente…" : "Buscar un movimiento…") +
@@ -553,7 +565,10 @@ document.addEventListener("click", function(ev){
   if (act === "go") go(v, id);
   else if (act === "undo") doUndo();
   else if (act === "ejemplo") seedExample();
-  else if (act === "borrar-ejemplo") deleteExample();
+  else if (act === "borrar-ejemplo") go("borrar-ejemplo");
+  else if (act === "confirm-borrar-ejemplo") deleteExample();
+  else if (act === "share-catalogo") shareText(catalogText(), "Catálogo de Mi Caja", "Catálogo copiado. Pégalo en WhatsApp.");
+  else if (act === "share-cierre") shareText(ui.shareText || cierreTexto(dateKey(), cierreData(dateKey()), null, null), "Cierre del día", "Resumen copiado. Pégalo en WhatsApp.");
   else if (act === "ir-stock-bajo"){ go("productos"); ui.filter = "bajo"; render(); }
   else if (act === "filter"){ ui.filter = v; render(); }
   else if (act === "exp-filter"){ ui.expFilter = v; render(); }
@@ -619,6 +634,7 @@ document.addEventListener("click", function(ev){
   else if (act === "confirm-import"){
     if (!ui.pendingImport || !validState(ui.pendingImport)) return;
     S = ui.pendingImport; ui.pendingImport = null; drafts = {};
+    migrateState();
     audit("Se restauró un respaldo importado.");
     save(); saveDrafts(); go("inicio");
     showToast("Respaldo restaurado. Tus datos están de vuelta.");
@@ -635,16 +651,23 @@ document.addEventListener("click", function(ev){
     if (deferredInstall){ deferredInstall.prompt(); deferredInstall = null; }
   }
 });
+function clearFieldError(t){
+  if (!t || !t.name || !ui.errors[t.name]) return;
+  delete ui.errors[t.name];
+  document.querySelectorAll('[data-error-for="' + t.name + '"]').forEach(function(x){ x.remove(); });
+}
 document.addEventListener("input", function(ev){
   var t = ev.target;
   if (t.getAttribute && t.getAttribute("data-search")){
     ui.q = t.value; render("buscador"); return;
   }
+  clearFieldError(t);
   var form = t.closest ? t.closest("form[data-draft]") : null;
   if (form) saveFormDraft(form);
 });
 document.addEventListener("change", function(ev){
   var t = ev.target;
+  clearFieldError(t);
   var form = t.closest ? t.closest("form[data-draft]") : null;
   if (form) saveFormDraft(form);
   if (t.getAttribute && t.getAttribute("data-change") === "cat"){ ui.cat = t.value; render(); }
@@ -720,7 +743,7 @@ function handleForm(form){
     if (phoneError(f.telefono)) e.telefono = phoneError(f.telefono);
     if (Object.keys(e).length) return fail(e);
     var c = { id:uid(), name:nombre, phone:clampStr(f.telefono,30), note:"", created:Date.now() };
-    S.customers.push(c); clearDraft("cliente-rapido"); save();
+    S.customers.push(c); auditOnce("Cliente creado: " + c.name + ".", "", c.id, "cliente-creado", c.created); clearDraft("cliente-rapido"); save();
     saveSale("fiado", c.id);
   }
   else if (kind === "producto"){
@@ -742,6 +765,8 @@ function handleForm(form){
     if (p){
       if (p.price !== precio) audit("Precio de «" + nom + "»: " + money(p.price) + " → " + money(precio), "", p.id);
       if (p.stock !== stock) audit("Stock de «" + nom + "» corregido al editar: " + qtyTxt(p.stock) + " → " + qtyTxt(stock), "", p.id);
+      if (p.price === precio && p.stock === stock && JSON.stringify(Object.assign({}, p, datos)) !== JSON.stringify(p))
+        audit("Producto editado: " + nom + ".", "", p.id, "producto-editado");
       Object.assign(p, datos);
     } else {
       p = Object.assign({ id:uid(), active:true, created:Date.now() }, datos);
@@ -771,9 +796,10 @@ function handleForm(form){
     if (!n2) e.nombre = "Escribe el nombre del cliente.";
     if (phoneError(f.telefono)) e.telefono = phoneError(f.telefono);
     if (Object.keys(e).length) return fail(e);
-    if (cli) Object.assign(cli, { name:n2, phone:clampStr(f.telefono,30), note:clampStr(f.nota,160) });
+    if (cli){ Object.assign(cli, { name:n2, phone:clampStr(f.telefono,30), note:clampStr(f.nota,160) });
+      audit("Cliente editado: " + n2 + ".", "", cli.id, "cliente-editado"); }
     else { cli = { id:uid(), name:n2, phone:clampStr(f.telefono,30), note:clampStr(f.nota,160), created:Date.now() };
-           S.customers.push(cli); }
+           S.customers.push(cli); auditOnce("Cliente creado: " + n2 + ".", "", cli.id, "cliente-creado", cli.created); }
     clearDraft(form.getAttribute("data-draft")); save(); go("cliente", cli.id);
     showToast("Cliente guardado: " + n2 + ".");
   }
@@ -787,7 +813,7 @@ function handleForm(form){
     var snap = snapshot();
     var pago = { id:uid(), ts:Date.now(), customerId:id, amount:m, method:f.metodo || "Efectivo",
       note:clampStr(f.nota,160), voided:false, voidReason:"" };
-    S.payments.push(pago);
+    S.payments.push(pago); auditOnce(paymentAuditText(pago), "", pago.id, "abono-creado", pago.ts);
     clearDraft(form.getAttribute("data-draft")); save();
     var queda = customerBalance(id), tel = waPhone(ca.phone);
     var texto = "Abono guardado: " + money(m) + " de " + ca.name + ". " +
@@ -804,6 +830,7 @@ function handleForm(form){
     var ex = id ? byId(S.expenses, id) : null;
     var monto2 = parseMoney(f.monto);
     if (!monto2 || monto2 <= 0) e.monto = "Escribe un monto mayor que cero, por ejemplo 25,00.";
+    if (!f.categoria) e.categoria = "Elige una categoría para que el reporte lo sume en el lugar correcto.";
     if (!/^\d{4}-\d{2}-\d{2}$/.test(f.fecha || "") || isNaN(keyToDate(f.fecha)))
       e.fecha = "Elige la fecha con el calendario.";
     var prod = f.producto ? product(f.producto) : null;
@@ -817,11 +844,14 @@ function handleForm(form){
       if (viejo) viejo.stock = round3(viejo.stock - ex.qtyAdded);
     }
     var datos2 = { date:f.fecha, kind:f.tipo === "compra" ? "compra" : "gasto",
-      cat:clampStr(f.categoria,40) || "Otros", amount:monto2, desc:clampStr(f.descripcion,120),
+      cat:normalizeExpenseCat(f.categoria), amount:monto2, desc:clampStr(f.descripcion,120),
       provider:clampStr(f.proveedor,80), method:f.metodo || "Efectivo",
       productId: prod ? prod.id : "", qtyAdded: prod ? cant2 : 0 };
+    var eraNuevo = !ex;
     if (ex) Object.assign(ex, datos2);
     else { ex = Object.assign({ id:uid(), ts:Date.now(), voided:false, voidReason:"" }, datos2); S.expenses.push(ex); }
+    if (eraNuevo) auditOnce(expenseAuditText(ex), "", ex.id, "gasto-creado", ex.ts);
+    else audit(expenseAuditText(ex, "editado"), "", ex.id, "gasto-editado");
     if (prod){
       prod.stock = round3(prod.stock + cant2);
       audit("Compra sumó stock: " + qtyTxt(cant2) + " de «" + prod.name + "» (quedan " + qtyTxt(prod.stock) + ")",
@@ -841,20 +871,26 @@ function handleForm(form){
       e.contado = "Ese monto no se entiende. Escríbelo como 45,50 o déjalo vacío.";
     if (Object.keys(e).length) return fail(e);
     var diferencia = contado == null ? null : contado - c.esperado;
-    var cierre = { id:uid(), date:key, ts:Date.now(), contado:c.d.contado, fiado:c.d.fiado,
+    var cierrePrevio = null; S.closures.forEach(function(x){ if (x.date === key) cierrePrevio = x; });
+    var cierre = { id:cierrePrevio ? cierrePrevio.id : uid(), date:key, ts:Date.now(), contado:c.d.contado, fiado:c.d.fiado,
       abonos:c.d.abonosTotal, gastos:c.d.gastosTotal, esperado:c.esperado,
       efectivoContado:contado, diferencia:diferencia };
     S.closures = S.closures.filter(function(x){ return x.date !== key; });
-    S.closures.push(cierre); save();
+    S.closures.push(cierre);
+    if (cierrePrevio) audit(closureAuditText(cierre, "actualizado"), "", cierre.id, "cierre-actualizado", cierre.ts);
+    else auditOnce(closureAuditText(cierre), "", cierre.id, "cierre-guardado", cierre.ts);
+    save();
     var tel2 = waPhone(S.settings.telefono);
     var expl = contado == null ? "Se guardó sin contar el efectivo."
       : diferencia === 0 ? "El efectivo cuadró exacto con lo que debía haber."
       : diferencia > 0 ? "Sobraron " + money(diferencia) + " frente a lo esperado: puede ser una venta sin registrar."
       : "Faltaron " + money(-diferencia) + " frente a lo esperado: revisa si salió un gasto sin anotar.";
+    ui.shareText = cierreTexto(key, c, contado, diferencia);
     showSuccess("Día cerrado",
       "Vendiste " + money(c.d.contado + c.d.fiado) + " hoy. " + expl,
-      '<a class="btn wa huge" target="_blank" rel="noopener" href="https://wa.me/' + (tel2 || "") + '?text=' +
-        encodeURIComponent(cierreTexto(key, c, contado, diferencia)) + '">' + icon("chat") + 'Enviar el resumen por WhatsApp</a>' +
+      (tel2 ? '<a class="btn wa huge" target="_blank" rel="noopener" href="https://wa.me/' + tel2 + '?text=' +
+        encodeURIComponent(ui.shareText = cierreTexto(key, c, contado, diferencia)) + '">' + icon("chat") + 'Enviar el resumen por WhatsApp</a>'
+        : '<button type="button" class="btn wa huge" data-act="share-cierre">' + icon("chat") + 'Compartir o copiar el resumen</button>') +
       '<button type="button" class="btn sec" data-act="go" data-v="inicio">Volver al inicio</button>');
   }
   else if (kind === "ajustes"){
@@ -864,6 +900,7 @@ function handleForm(form){
     if (Object.keys(e).length) return fail(e);
     S.settings = { negocio:clampStr(f.negocio,80), dueno:clampStr(f.dueno,80),
       telefono:clampStr(f.telefono,30), minStock:min };
+    audit("Ajustes del negocio actualizados.", "", "", "ajustes");
     clearDraft("ajustes"); save(); render();
     showToast("Ajustes guardados.");
   }
@@ -879,13 +916,13 @@ function handleForm(form){
       v.items.forEach(function(it){
         if (it.pid){ var pr = product(it.pid); if (pr) pr.stock = round3(pr.stock + it.qty); }
       });
-      audit("Venta anulada de " + money(v.total) + " (" + (v.type==="fiado"?"fiado":"contado") + ")", mot);
+      audit("Venta anulada de " + money(v.total) + " (" + (v.type==="fiado"?"fiado":"contado") + ")", mot, v.id, "venta-anulada");
       save(); render(); showToast("Venta anulada. El stock volvió y quedó en el historial.", snap3);
     } else if (kind === "anular-abono"){
       var pg = byId(S.payments, id); if (!pg || pg.voided) return;
       pg.voided = true; pg.voidReason = mot;
       var cc = customer(pg.customerId);
-      audit("Abono anulado de " + money(pg.amount) + (cc ? " de " + cc.name : ""), mot);
+      audit("Abono anulado de " + money(pg.amount) + (cc ? " de " + cc.name : ""), mot, pg.id, "abono-anulado");
       save(); render(); showToast("Abono anulado. La deuda volvió a su cuenta.", snap3);
     } else {
       var g = byId(S.expenses, id); if (!g || g.voided) return;
@@ -894,7 +931,7 @@ function handleForm(form){
         var pr2 = product(g.productId);
         if (pr2) pr2.stock = round3(pr2.stock - g.qtyAdded);
       }
-      audit((g.kind==="compra"?"Compra":"Gasto") + " anulado de " + money(g.amount) + " (" + (g.desc||g.cat) + ")", mot);
+      audit((g.kind==="compra"?"Compra":"Gasto") + " anulado de " + money(g.amount) + " en " + g.cat + (g.desc ? ": " + g.desc : ""), mot, g.id, "gasto-anulado");
       save(); render(); showToast("Anulado con motivo. Quedó en el historial.", snap3);
     }
   }
@@ -907,6 +944,7 @@ window.addEventListener("beforeinstallprompt", function(ev){
 });
 window.addEventListener("online", function(){ render(); });
 window.addEventListener("offline", function(){ render(); });
+migrateState();
 render();
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   window.addEventListener("load", function(){

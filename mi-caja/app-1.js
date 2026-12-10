@@ -7,7 +7,7 @@
    (localStorage). Sin cuentas, sin servidor, sin nube.
    El dinero se guarda en centavos enteros.
    ============================================================ */
-var APP_VERSION = "1.0";
+var APP_VERSION = "1.1";
 var DB_KEY = "pixelandina-mi-caja-v1";
 var DRAFT_KEY = "pixelandina-mi-caja-borradores-v1";
 var SUPPORT_WA = "https://wa.me/593939462496";
@@ -184,9 +184,71 @@ function save(){
 function saveDrafts(){
   try{ localStorage.setItem(DRAFT_KEY, JSON.stringify(drafts)); }catch(e){}
 }
-function audit(text, reason, ref){
-  S.audit.push({ id: uid(), ts: Date.now(), text: String(text), reason: reason || "", ref: ref || "" });
-  if (S.audit.length > 2000) S.audit = S.audit.slice(-2000);
+function audit(text, reason, ref, kind, ts){
+  S.audit.push({ id: uid(), ts: ts || Date.now(), text: String(text), reason: reason || "",
+    ref: ref || "", kind: kind || "" });
+  if (S.audit.length > 5000) S.audit = S.audit.slice(-5000);
+}
+function auditOnce(text, reason, ref, kind, ts){
+  if (S.audit.some(function(x){ return x.ref === ref && x.kind === kind; })) return false;
+  audit(text, reason, ref, kind, ts); return true;
+}
+function saleAuditText(v){
+  var c = v.customerId ? customer(v.customerId) : null;
+  var detalle = v.items.map(function(i){ return qtyTxt(i.qty) + " × " + i.name; }).join(", ");
+  return "Venta " + (v.type === "fiado" ? "fiada" : "al contado") + " de " + money(v.total) +
+    (v.type === "fiado" ? " a " + (c ? c.name : "un cliente") : " en " + (v.method || "Efectivo").toLowerCase()) +
+    (detalle ? ": " + detalle : "") + ".";
+}
+function paymentAuditText(x){
+  var c = customer(x.customerId);
+  return "Abono de " + money(x.amount) + (c ? " de " + c.name : "") +
+    " en " + (x.method || "Efectivo").toLowerCase() + (x.note ? ": " + x.note : "") + ".";
+}
+function expenseAuditText(e, verbo){
+  return (e.kind === "compra" ? "Compra" : "Gasto") + " " + (verbo || "registrado") + " de " +
+    money(e.amount) + " en " + e.cat + (e.desc ? ": " + e.desc : "") +
+    (e.provider ? " (" + e.provider + ")" : "") + " · " + fechaCorta(e.date) + ".";
+}
+function closureAuditText(x, verbo){
+  return "Cierre del día " + (verbo || "guardado") + " (" + fechaCorta(x.date) + "): vendido " +
+    money((x.contado||0) + (x.fiado||0)) + ", abonos " + money(x.abonos||0) +
+    ", gastos " + money(x.gastos||0) + ", efectivo esperado " + money(x.esperado||0) +
+    (x.efectivoContado == null ? "." : ", contado " + money(x.efectivoContado) +
+      (x.diferencia === 0 ? " (cuadró exacto)." : x.diferencia > 0
+        ? " (sobraron " + money(x.diferencia) + ")." : " (faltaron " + money(-x.diferencia) + ")."));
+}
+var EXPENSE_CAT_NAMES = ["Mercadería","Arriendo","Luz y agua","Transporte","Ayudante","Comida","Otros"];
+function normalizeExpenseCat(cat){
+  var limpio = clampStr(cat, 40);
+  for (var i=0;i<EXPENSE_CAT_NAMES.length;i++)
+    if (norm(EXPENSE_CAT_NAMES[i]) === norm(limpio)) return EXPENSE_CAT_NAMES[i];
+  return limpio || "Otros";
+}
+/* Migración segura: normaliza categorías y completa la auditoría de
+   movimientos ya existentes sin borrar ni duplicar registros. */
+function migrateState(){
+  var changed = false;
+  S.expenses.forEach(function(e){
+    var cat = normalizeExpenseCat(e.cat);
+    if (e.cat !== cat){ e.cat = cat; changed = true; }
+  });
+  S.customers.forEach(function(x){
+    if (auditOnce("Cliente creado: " + x.name + ".", "", x.id, "cliente-creado", x.created || Date.now())) changed = true;
+  });
+  S.sales.forEach(function(v){
+    if (auditOnce(saleAuditText(v), "", v.id, "venta-creada", v.ts)) changed = true;
+  });
+  S.payments.forEach(function(x){
+    if (auditOnce(paymentAuditText(x), "", x.id, "abono-creado", x.ts)) changed = true;
+  });
+  S.expenses.forEach(function(e){
+    if (auditOnce(expenseAuditText(e), "", e.id, "gasto-creado", e.ts)) changed = true;
+  });
+  S.closures.forEach(function(x){
+    if (auditOnce(closureAuditText(x), "", x.id, "cierre-guardado", x.ts)) changed = true;
+  });
+  if (changed) save();
 }
 /* Validación estricta de estructura (carga e importación) */
 function isInt(n){ return typeof n === "number" && isFinite(n) && Math.floor(n) === n; }
@@ -318,7 +380,7 @@ function go(view, id){
   render(); window.scrollTo(0,0);
 }
 function fErr(name){
-  return ui.errors[name] ? '<p class="err" role="alert">' + esc(ui.errors[name]) + '</p>' : "";
+  return ui.errors[name] ? '<p class="err" role="alert" data-error-for="' + esc(name) + '">' + esc(ui.errors[name]) + '</p>' : "";
 }
 function draftOf(key, defaults){
   var d = drafts.forms && drafts.forms[key];
@@ -396,7 +458,7 @@ function render(keepFocus){
     "cliente-form": vClienteForm, abono: vAbono, mas: vMas, gastos: vGastos,
     "gasto-form": vGastoForm, reportes: vReportes, cierre: vCierre,
     historial: vHistorial, venta: vVenta, ajustes: vAjustes, ayuda: vAyuda,
-    exito: vExito, importar: vImportar, borrar: vBorrar
+    exito: vExito, importar: vImportar, borrar: vBorrar, "borrar-ejemplo": vBorrarEjemplo
   };
   var fn = views[ui.view] || vInicio;
   var negocio = S.settings.negocio || "Mi tienda";
@@ -461,7 +523,7 @@ function vInicio(){
       '<p class="muted">Empieza con tu primera venta: no necesitas cargar productos antes, puedes vender solo por el monto.</p>' +
       '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="vender">' + icon("plus") + 'Registrar mi primera venta</button>' +
       '<button type="button" class="btn sec" data-act="ejemplo">Ver un ejemplo</button></div>' +
-      '<p class="small muted">El ejemplo es una tienda de barrio con datos de prueba. Se borra con un toque.</p></div>' +
+      '<p class="small muted">El ejemplo es una tienda de barrio con datos de prueba. Puedes borrarlo cuando quieras, con confirmación.</p></div>' +
       '<div class="menu-grid">' +
         menuCard("productos","box","Cargar mis productos","Precios y stock, para vender con dos toques.") +
         menuCard("ayuda","help","Cómo funciona","Preguntas frecuentes en español simple.") +
@@ -581,9 +643,31 @@ function seedExample(){
   S.expenses.push({ id:uid(), ts:now-1*DIA, date:dateKey(new Date(now-1*DIA)), kind:"compra", cat:"Mercadería",
     amount:3850, desc:"Compra en el mercado (ejemplo)", provider:"Mercado central", method:"Efectivo",
     productId:"", qtyAdded:0, voided:false, voidReason:"" });
+  S.exampleIds = S.products.concat(S.customers, S.sales, S.payments, S.expenses, S.closures)
+    .map(function(x){ return x.id; });
   audit("Se cargaron los datos de ejemplo.");
   save(); go("inicio");
-  showToast("Ejemplo cargado. Puedes borrarlo con un toque, arriba.");
+  showToast("Ejemplo cargado. Puedes borrarlo arriba, con confirmación.");
+}
+function vBorrarEjemplo(){
+  if (!S.example) return backBtn("inicio","Volver al inicio") +
+    '<div class="empty"><p class="big">No hay datos de ejemplo</p></div>';
+  var todos = S.products.concat(S.customers, S.sales, S.payments, S.expenses, S.closures);
+  var conocidos = Array.isArray(S.exampleIds) ? S.exampleIds : null;
+  var anadidos = conocidos ? todos.filter(function(x){ return conocidos.indexOf(x.id) < 0; }).length : null;
+  var aviso = anadidos === null
+    ? "Puede incluir datos que hayas añadido encima del ejemplo."
+    : anadidos ? "Incluye " + anadidos + (anadidos === 1 ? " dato añadido" : " datos añadidos") + " encima del ejemplo."
+    : "No se detectaron datos añadidos encima del ejemplo.";
+  return backBtn("inicio","Volver sin borrar") +
+    '<div class="narrow"><section class="sheet"><h2 style="margin-top:0">¿Borrar el ejemplo?</h2>' +
+    '<p class="err">Se eliminarán de este teléfono el ejemplo completo y cualquier dato añadido encima de él.</p>' +
+    '<p>' + esc(aviso) + ' Ahora hay ' + S.products.length + ' productos, ' + S.customers.length +
+    ' clientes, ' + S.sales.length + ' ventas, ' + S.payments.length + ' abonos, ' +
+    S.expenses.length + ' gastos y ' + S.closures.length + ' cierres.</p>' +
+    '<p class="muted">Al borrar tendrás unos segundos para tocar Deshacer.</p>' +
+    '<div class="stack"><button type="button" class="btn danger-solid huge" data-act="confirm-borrar-ejemplo">Sí, borrar el ejemplo</button>' +
+    '<button type="button" class="btn sec" data-act="go" data-v="inicio">Cancelar, no borrar nada</button></div></section></div>';
 }
 function deleteExample(){
   var snap = snapshot();
@@ -731,6 +815,7 @@ function saveSale(type, customerId){
     type:type, method: type==="contado" ? ui.sellMethod : "", customerId: customerId || "",
     voided:false, voidReason:"" };
   S.sales.push(venta);
+  auditOnce(saleAuditText(venta), "", venta.id, "venta-creada", venta.ts);
   drafts.cart = []; ui.sellMode = ""; ui.sellCustomer = ""; ui.sellError = "";
   save(); saveDrafts();
   var cli = customer(customerId);
@@ -786,10 +871,10 @@ function vProductos(){
         '</p></div>') +
     (totalLista > 100 ? '<p class="small muted">Se muestran 100 de ' + totalLista + '. Usa el buscador para llegar directo.</p>' : '') +
     '<div class="stack"><button type="button" class="btn huge" data-act="go" data-v="producto-form">' + icon("plus") + 'Agregar producto</button>' +
-    '<a class="btn wa" target="_blank" rel="noopener" href="' + esc(catalogWaLink()) + '">' + icon("chat") + 'Compartir catálogo por WhatsApp</a></div>' +
-    '<p class="small muted">El catálogo se abre ya escrito en tu WhatsApp; tú eliges a quién enviarlo.</p>';
+    '<button type="button" class="btn wa" data-act="share-catalogo">' + icon("chat") + 'Compartir catálogo</button></div>' +
+    '<p class="small muted">Se abre el menú para compartir de tu equipo; si no está disponible, el catálogo queda copiado para pegarlo en WhatsApp.</p>';
 }
-function catalogWaLink(){
+function catalogText(){
   var negocio = S.settings.negocio || "Mi tienda";
   var lineas = S.products.filter(function(p){ return p.active!==false && p.stock > 0; })
     .slice().sort(function(a,b){ return (a.cat||"").localeCompare(b.cat||"","es") || a.name.localeCompare(b.name,"es"); })
@@ -797,7 +882,7 @@ function catalogWaLink(){
   var texto = "Hola, este es el catálogo de " + negocio + ":\n\n" +
     (lineas.length ? lineas.join("\n") : "Pregúntanos por lo que necesitas.") +
     "\n\nEscríbenos y te lo dejamos listo. ¡Gracias!";
-  return "https://wa.me/?text=" + encodeURIComponent(texto);
+  return texto;
 }
 function vProducto(){
   var p = product(ui.id);

@@ -5,7 +5,7 @@
    actualizar la app no borra ventas, fiados ni ajustes.
    Todas las rutas son relativas, para funcionar en una subruta
    (por ejemplo /mi-caja/ en GitHub Pages). */
-var CACHE = "mi-caja-v2";
+var CACHE = "mi-caja-v3";
 var SHELL = [
   "./",
   "./index.html",

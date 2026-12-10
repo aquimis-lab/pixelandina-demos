@@ -209,3 +209,15 @@ header.top{background:var(--grad);box-shadow:0 6px 20px rgba(49,46,129,.28)}
 .fab-cta{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:25;max-width:520px;margin:0 auto}
 .fab-cta .btn{box-shadow:0 12px 30px rgba(49,46,129,.38)}
 .wrap{padding-bottom:176px}
+
+/* Ronda 1.1: selección inequívoca y web amplia sin perder móvil primero */
+.radio input:checked+span{border-width:3px;box-shadow:0 0 0 2px #c9c6ee inset}
+@media(min-width:1200px){
+  .wrap{max-width:1240px;padding-left:36px;padding-right:36px}
+  .top-in,.examplebar .in{max-width:1240px;padding-left:36px;padding-right:36px}
+  nav.bottom .in{max-width:900px}
+  .cols{grid-template-columns:minmax(0,1.7fr) minmax(360px,1fr);gap:32px}
+  .cols-even{gap:32px}.menu-grid{grid-template-columns:repeat(3,1fr)}
+  .grid2{grid-template-columns:repeat(4,1fr)}.narrow{max-width:720px}
+  .hero{padding:28px 30px}.sheet{padding:22px}
+}
