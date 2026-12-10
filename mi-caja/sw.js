@@ -5,15 +5,15 @@
    actualizar la app no borra ventas, fiados ni ajustes.
    Todas las rutas son relativas, para funcionar en una subruta
    (por ejemplo /mi-caja/ en GitHub Pages). */
-var CACHE = "mi-caja-v1";
+var CACHE = "mi-caja-v2";
 var SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
+  "./styles.css",
+  "./app-1.js",
+  "./app-2.js",
   "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./icon-maskable-512.png"
 ];
 
 self.addEventListener("install", function (event) {
