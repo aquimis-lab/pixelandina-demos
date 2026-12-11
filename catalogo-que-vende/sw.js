@@ -9,7 +9,7 @@
    Los datos viven en localStorage y nunca se tocan aquí. El catálogo público
    viaja en el hash del enlace, que el navegador no manda a la red: la misma
    copia local abre la tienda también sin conexión. */
-var BUILD = "1.0-r1";
+var BUILD = "1.0-r2";
 var CACHE = "catalogo-que-vende-" + BUILD;
 var SHELL = [
   "./",

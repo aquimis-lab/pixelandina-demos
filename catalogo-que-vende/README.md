@@ -28,4 +28,4 @@ disponibilidad y pago al recibir cada pedido. Las fotos locales no viajan en el
 enlace (para foto real en la tienda, foto por enlace https). Nada se manda solo
 por WhatsApp.
 
-PWA instalable en Android y iPhone, funciona sin conexión. Versión 1.0 (1.0-r1).
+PWA instalable en Android y iPhone, funciona sin conexión. Versión 1.0 (1.0-r2).

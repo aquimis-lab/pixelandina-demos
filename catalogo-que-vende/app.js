@@ -8,12 +8,13 @@
    propio enlace únicamente lo público del catálogo (jamás costos, clientes,
    pedidos ni cupones), así que NO es stock en vivo ni pago en línea: el
    negocio confirma precios y disponibilidad al recibir el pedido. */
-var BUILD="1.0-r1", VERSION="1.0";
+var BUILD="1.0-r2", VERSION="1.0";
 var DB_KEY="pixelandina-catalogo-que-vende-v1";
 var DRAFT_KEY="pixelandina-catalogo-que-vende-borradores-v1";
 var CART_KEY="pixelandina-catalogo-carritos-v1";
 var PED_KEY="pixelandina-catalogo-pedido-en-curso-v1";
 var SOPORTE_WA="593939462496";
+var SOPORTE_CORREO="ventas@pixelandina.online";
 var PRECIO="montaje $ 69 + $ 19/mes, todo incluido en un plan único";
 var MAX_FOTO_BYTES=260000;
 var ESTADOS={"nuevo":"Nuevo","confirmado":"Confirmado","entregado":"Entregado","cancelado":"Cancelado"};
@@ -143,6 +144,9 @@ function calcEnvio(n,entrega,subtotal){
 function totalPedido(o){return subtotalLineas(o.lineas)-(o.descuento||0)+(o.envio||0);}
 function pagado(o){return (o.pagos||[]).reduce(function(a,p){return a+p.monto;},0);}
 function saldo(o){return totalPedido(o)-pagado(o);}
+/* Un cancelado no debe nada: lo pagado es devolución pendiente al cliente. */
+function saldoPorCobrar(o){return o.estado==="cancelado"?0:saldo(o);}
+function devolucionPendiente(o){return o.estado==="cancelado"?pagado(o):0;}
 function esVenta(o){return o.estado==="confirmado"||o.estado==="entregado";}
 /* Cupón interno: devuelve {descuento} o {error} con la razón exacta */
 function aplicarCupon(c,subtotal,fecha){
@@ -205,6 +209,9 @@ try{var raw=localStorage.getItem(DB_KEY);
  if(raw){var parsed=JSON.parse(raw);if(validarRespaldo(parsed).ok)DB=parsed;}
 }catch(e){}
 function guardar(){
+ /* Con variantes, el stock base guardado es siempre su suma: ningún
+    enlace, CSV ni respaldo puede llevar un total viejo contradictorio. */
+ (DB.productos||[]).forEach(function(p){if((p.variantes||[]).length)p.stock=stockDe(p);});
  try{localStorage.setItem(DB_KEY,JSON.stringify(DB));return true;}
  catch(e){toast("No se pudo guardar en este dispositivo (sin espacio). Descarga un respaldo desde Más y quita fotos pesadas.");return false;}
 }
@@ -252,6 +259,8 @@ function reporte(desde,hasta){
    c.cant+=l.cant;c.total+=l.precio*l.cant;
   });
  });
+ var devoluciones=DB.pedidos.filter(function(o){
+  return o.estado==="cancelado"&&o.fecha>=desde&&o.fecha<=hasta&&pagado(o)>0;});
  var cobrado=0;
  DB.pedidos.filter(function(o){return o.estado!=="cancelado";}).forEach(function(o){
   (o.pagos||[]).forEach(function(p){if(p.fecha>=desde&&p.fecha<=hasta)cobrado+=p.monto;});
@@ -266,6 +275,8 @@ function reporte(desde,hasta){
   top:lista(porProd),categorias:lista(porCat),
   subtotalLineas:ventas.reduce(function(a,o){return a+subtotalLineas(o.lineas);},0),
   invCosto:invCosto,invPrecio:invPrecio,
+  devoluciones:devoluciones,
+  devolucionPendiente:devoluciones.reduce(function(a,o){return a+pagado(o);},0),
   bajos:DB.productos.filter(function(p){return p.activo&&estadoStock(p).clave==="bajo";}),
   agotados:DB.productos.filter(function(p){return p.activo&&estadoStock(p).clave==="agotado";})};
 }
@@ -343,6 +354,7 @@ function validarRespaldo(d){
  if(!d.audit.every(function(a){return a&&esStr(a.id,80)&&esStr(a.ts,60)&&esStr(a.tipo,120)&&esStr(a.detalle,700);}))
   return mal("el historial no es válido.");
  if(!esStr(d.enlaceHuella||"",60)||!esStr(d.enlaceFecha||"",30)||
+    !esStr(d.enlaceGeneradoHuella||"",60)||!esStr(d.enlaceGeneradoFecha||"",30)||
     !(d.seq==null||(Number.isInteger(d.seq)&&d.seq>=0)))return mal("el control del enlace no es válido.");
  return {ok:true};
 }
@@ -358,7 +370,7 @@ function configPublica(fecha){
   productos:DB.productos.filter(function(p){return p.activo;}).map(function(p){
    return {id:p.id,nombre:p.nombre,codigo:p.codigo||"",categoria:p.categoria,
     descripcion:p.descripcion||"",precio:p.precio,oferta:p.oferta,
-    stock:p.stock,destacado:p.destacado,
+    stock:stockDe(p),destacado:p.destacado,
     fotoUrl:p.fotoUrl&&esHttps(p.fotoUrl)?p.fotoUrl:"",
     variantes:(p.variantes||[]).map(function(v){
      return {id:v.id,nombre:v.nombre,stock:v.stock};})};})};
@@ -788,7 +800,8 @@ function tarjetaPedido(o){
   '<br><span class="d">'+esc(fmtFechaCorta(o.fecha))+" · "+
   o.lineas.reduce(function(a,l){return a+l.cant;},0)+(o.lineas.reduce(function(a,l){return a+l.cant;},0)===1?" producto · ":" productos · ")+
   (o.entrega==="entrega"?"entrega":"retiro")+
-  (sal>0&&esVenta(o)?' · <strong>saldo '+fmtMoney(sal)+"</strong>":
+  (o.estado==="cancelado"?(pagado(o)>0?' · <strong>devolución pendiente '+fmtMoney(pagado(o))+"</strong>":" · sin saldo por cobrar"):
+   sal>0&&esVenta(o)?' · <strong>saldo '+fmtMoney(sal)+"</strong>":
    sal<=0&&esVenta(o)?" · pagado completo":"")+
   '</span></span><span class="amt">'+fmtMoney(totalPedido(o))+"</span></button>";
 }
@@ -824,6 +837,10 @@ function vistaHoy(){
   '<span class="grow"><strong>Productos agotados en tu catálogo</strong>'+
   '<span class="d">'+esc(agotados.slice(0,3).map(function(p){return p.nombre;}).join(", "))+
   (agotados.length>3?" y más":"")+'.</span></span><span class="chev">›</span></button>');
+ var devoluciones=DB.pedidos.filter(function(o){return devolucionPendiente(o)>0;});
+ if(devoluciones.length)avisos.push('<button class="alert red" data-act="kpi-pedidos" data-id="cancelado"><span class="n">'+devoluciones.length+"</span>"+
+  '<span class="grow"><strong>Devoluciones pendientes por pedidos cancelados</strong>'+
+  '<span class="d">'+fmtMoney(devoluciones.reduce(function(a,o){return a+pagado(o);},0))+' pagados en pedidos cancelados. No son saldo por cobrar.</span></span><span class="chev">›</span></button>');
  if(!DB.productos.length)avisos.push('<button class="alert teal" data-act="nuevo-producto">'+icono("catalogo")+
   '<span class="grow"><strong>Empieza por tu primer producto</strong>'+
   '<span class="d">Nombre, precio y stock. En menos de un minuto ya tienes catálogo para compartir.</span></span><span class="chev">›</span></button>');
@@ -916,7 +933,7 @@ function vistaProducto(){
  "<h2 style=\"margin-top:2px\">"+esc(p.nombre)+"</h2>"+
  (p.descripcion?"<p>"+esc(p.descripcion)+"</p>":"")+
  "<p>"+precioHTML(p)+'</p><p class="'+e.cls+'">'+esc(e.palabra)+
- (p.stockMinimo?" · alerta desde "+p.stockMinimo:"")+"</p>"+
+ (p.stockMinimo>0?" · alerta desde "+p.stockMinimo:" · alerta de stock bajo: 0 (sin alerta)")+"</p>"+
  '<div class="prod-cols"><div><div class="foto-grande">'+fotoProducto(p)+"</div></div><div>"+
  '<div class="card flat">'+
   '<div class="kv"><span class="k">Costo (privado)</span><span class="v">'+
@@ -954,7 +971,7 @@ function vistaProductoForm(){
  var clave="producto-"+(P.id||"nuevo");
  var v=conBorrador(clave,p?{nombre:p.nombre,codigo:p.codigo||"",categoria:p.categoria,
    descripcion:p.descripcion||"",precio:moneyInput(p.precio),costo:moneyInput(p.costo),
-   oferta:moneyInput(p.oferta),stock:p.stock,stockMinimo:p.stockMinimo||"",
+   oferta:moneyInput(p.oferta),stock:p.stock,stockMinimo:String(p.stockMinimo),
    fotoUrl:p.fotoUrl||"",destacado:p.destacado?"1":"",activo:p.activo?"1":""}:
   {nombre:"",codigo:"",categoria:"",descripcion:"",precio:"",costo:"",oferta:"",
    stock:"",stockMinimo:"",fotoUrl:"",destacado:"",activo:"1"});
@@ -1102,8 +1119,21 @@ function vistaImportarCSV(){
 function enlacePublico(){
  return location.origin+location.pathname+"#catalogo="+b64urlEncode(JSON.stringify(configPublica()));
 }
+function registrarGeneracionEnlace(){
+ var activos=DB.productos.filter(function(p){return p.activo;});
+ if(!activos.length)return;
+ var h=huellaCatalogo(),f=hoyISO();
+ if(DB.enlaceGeneradoHuella===h&&DB.enlaceGeneradoFecha===f)return;
+ var primera=!DB.enlaceGeneradoHuella;
+ DB.enlaceGeneradoHuella=h;DB.enlaceGeneradoFecha=f;
+ /* Solo el hecho y el conteo: jamás el payload ni datos privados. */
+ auditar("Enlace público generado",(primera?"generado":"regenerado")+" · "+
+  activos.length+" productos visibles · "+fmtFechaCorta(f));
+ guardar();
+}
 function vistaEnlace(){
  var n=DB.negocio,activos=DB.productos.filter(function(p){return p.activo;});
+ if(activos.length)registrarGeneracionEnlace();
  var locales=activos.filter(function(p){return p.fotoLocal&&!p.fotoUrl;}).length;
  var enlace=activos.length?enlacePublico():"";
  return '<div class="formwrap">'+volver("catalogo","Catálogo")+
@@ -1128,8 +1158,9 @@ function vistaEnlace(){
  "</div>";
 }
 function registrarEnlace(como){
+ registrarGeneracionEnlace();
  DB.enlaceHuella=huellaCatalogo();DB.enlaceFecha=hoyISO();
- auditar("Enlace público generado",como+" · "+DB.productos.filter(function(p){return p.activo;}).length+
+ auditar("Enlace público "+como,DB.productos.filter(function(p){return p.activo;}).length+
   " productos visibles");
  guardar();
 }
@@ -1393,7 +1424,7 @@ function lineasDesdeItems(items){
   if(i.vid&&!v)return null;
   return {pid:p.id,vid:i.vid||"",nombre:p.nombre,variante:v?v.nombre:"",
    categoria:p.categoria,precio:precioVenta(p),costo:p.costo||0,cant:i.cant,
-   hay:v?v.stock:p.stock};
+   hay:v?v.stock:stockDe(p)};
  }).filter(Boolean);
 }
 function pedidosFiltrados(){
@@ -1443,6 +1474,7 @@ function vistaPedidoForm(){
   {fecha:hoyISO(),clienteId:"",clienteNombre:"",clienteWa:"",entrega:"",
    direccion:"",cupon:"",nota:""});
  var lineas=lineasDesdeItems(PED.items),sub=subtotalLineas(lineas);
+ var sinStock=lineas.filter(function(l){return l.cant>l.hay;});
  var cupon=v.cupon?DB.cupones.filter(function(c){
    return c.codigo.toLowerCase()===String(v.cupon).toLowerCase();})[0]:null;
  var resCupon=cupon?aplicarCupon(cupon,sub,esFecha(v.fecha)?v.fecha:hoyISO()):null;
@@ -1466,7 +1498,11 @@ function vistaPedidoForm(){
     '" data-n="1" aria-label="Agregar uno">+</button></span>'+
     '<span class="amt">'+fmtMoney(l.precio*l.cant)+"</span>"+
     '<button class="btn danger auto" data-act="ped-quitar" data-id="'+l.pid+'" data-z="'+l.vid+'">Quitar</button></div>';
-  }).join("")+"</div>":
+  }).join("")+"</div>"+
+  (sinStock.length?'<p class="warnbox" role="alert"><strong>Ojo con el stock:</strong> '+
+   sinStock.map(function(l){return esc(l.nombre+(l.variante?" ("+l.variante+")":""))+
+    (l.hay<=0?" está agotado":" pide "+l.cant+" y hay "+l.hay);}).join(" · ")+
+   ". Puedes guardarlo como pedido nuevo si esperas mercadería, pero <strong>no se podrá confirmar</strong> hasta que alcance el stock o corrijas la cantidad.</p>":""):
   '<p class="muted">Todavía no agregas productos. Búscalos abajo.</p>')+
  buscador("qPedidoProd","Buscar en tu catálogo…")+
  (disponibles.length?'<div class="list">'+disponibles.slice(0,15).map(function(p){
@@ -1475,9 +1511,9 @@ function vistaPedidoForm(){
     (p.activo?"":" · oculto en el enlace")+"</span>"+
     ((p.variantes||[]).length?'<span class="chips">'+p.variantes.map(function(x){
        return '<button class="chip" data-act="ped-agregar" data-id="'+p.id+'" data-z="'+x.id+'">+ '+
-        esc(x.nombre)+" ("+x.stock+")</button>";}).join("")+"</span>":"")+
+        esc(x.nombre)+(x.stock>0?" ("+x.stock+")":" (agotada)")+"</button>";}).join("")+"</span>":"")+
     "</span>"+
-    ((p.variantes||[]).length?"":'<button class="btn sec auto" data-act="ped-agregar" data-id="'+p.id+'">Agregar</button>')+
+    ((p.variantes||[]).length?"":'<button class="btn sec auto" data-act="ped-agregar" data-id="'+p.id+'">'+(stockDe(p)>0?"Agregar":"Agregar agotado")+'</button>')+
     "</div>";
   }).join("")+"</div>"+
   (disponibles.length>15?'<p class="muted small">Se muestran 15 de '+disponibles.length+": busca para afinar.</p>":""):
@@ -1522,8 +1558,11 @@ function textoPedidoCliente(o){
   (o.descuento?"\nCupón "+o.cuponCodigo+": −"+fmtMoney(o.descuento):"")+
   "\n"+(o.entrega==="entrega"?"Envío: "+(o.envio?fmtMoney(o.envio):"gratis o por acordar"):"Retiro en el local")+
   "\nTotal: "+fmtMoney(totalPedido(o))+
-  "\nPagado: "+fmtMoney(pagado(o))+"\nSaldo: "+fmtMoney(saldo(o))+
-  "\n\nGracias por su compra.";
+  "\nPagado: "+fmtMoney(pagado(o))+
+  (o.estado==="cancelado"?"\nPedido cancelado: sin saldo por cobrar."+
+   (pagado(o)>0?"\nDevolución pendiente: "+fmtMoney(pagado(o)):""):
+   "\nSaldo: "+fmtMoney(saldo(o)))+
+  (o.estado==="cancelado"?"":"\n\nGracias por su compra.");
 }
 function vistaPedido(){
  var o=pedido(P.id);
@@ -1548,7 +1587,12 @@ function vistaPedido(){
  totalesHTML(o.lineas,o.descuento,o.envio,o.entrega,o.cuponCodigo)+
  '<div class="card flat"><div class="kv"><span class="k">Total</span><span class="v big">'+fmtMoney(totalPedido(o))+"</span></div>"+
  '<div class="kv"><span class="k">Pagado</span><span class="v">'+fmtMoney(pagado(o))+"</span></div>"+
- '<div class="kv"><span class="k">Saldo</span><span class="v big">'+fmtMoney(sal)+"</span></div></div>"+
+ (o.estado==="cancelado"?
+  '<div class="kv"><span class="k">Estado</span><span class="v big">Cancelado</span></div>'+
+  '<div class="kv"><span class="k">Por cobrar</span><span class="v">Nada · sin saldo por cobrar</span></div>'+
+  (pagado(o)>0?'<div class="kv"><span class="k">Devolución pendiente</span><span class="v big">'+fmtMoney(pagado(o))+"</span></div>":""):
+  '<div class="kv"><span class="k">Saldo</span><span class="v big">'+fmtMoney(sal)+"</span></div>")+"</div>"+
+ (o.estado==="cancelado"&&pagado(o)>0?'<p class="warnbox"><strong>Devolución pendiente de '+fmtMoney(pagado(o))+'.</strong> El pedido está cancelado y no tiene saldo por cobrar; acuerda la devolución con el cliente.</p>':"")+
  ((o.pagos||[]).length?"<h3>Pagos</h3>"+'<div class="list">'+o.pagos.map(function(p){
     return '<div class="item"><span class="grow"><span class="t">'+fmtMoney(p.monto)+" · "+esc(p.metodo)+
      '</span><br><span class="d">'+esc(fmtFechaCorta(p.fecha))+
@@ -1586,6 +1630,7 @@ function vistaPedido(){
 }
 function vistaCobroForm(){
  var o=pedido(P.id);if(!o)return volver("pedidos","Pedidos")+vacio("Ese pedido ya no existe","");
+ if(o.estado==="cancelado")return volver("pedidos","Pedidos")+'<p class="warnbox"><strong>Pedido cancelado, sin saldo por cobrar.</strong>'+(pagado(o)>0?" Devolución pendiente de "+fmtMoney(pagado(o))+".":"")+"</p>";
  var v=conBorrador("cobro-"+o.id,{monto:"",metodo:"",fecha:hoyISO(),referencia:""});
  return '<div class="formwrap">'+volver("pedidos","Pedidos")+
  "<h2>Registrar pago</h2>"+
@@ -1624,8 +1669,11 @@ function vistaComprobante(){
  (o.entrega==="entrega"?(o.envio?fmtMoney(o.envio):"gratis o por acordar"):"sin costo")+"</span></div>"+
  '<div class="kv"><span class="k"><strong>Total</strong></span><span class="v big">'+fmtMoney(totalPedido(o))+"</span></div>"+
  '<div class="kv"><span class="k">Pagado</span><span class="v">'+fmtMoney(pagado(o))+"</span></div>"+
- '<div class="saldo"><p class="muted small" style="margin:0">Saldo</p><p class="num" style="margin:0">'+
- fmtMoney(saldo(o))+"</p></div>"+
+ (o.estado==="cancelado"?
+  '<div class="saldo"><p class="muted small" style="margin:0">Cancelado · sin saldo por cobrar</p>'+
+  (pagado(o)>0?'<p class="num" style="margin:0">Devolución pendiente '+fmtMoney(pagado(o))+"</p>":'<p class="num" style="margin:0">'+fmtMoney(0)+"</p>")+"</div>":
+  '<div class="saldo"><p class="muted small" style="margin:0">Saldo</p><p class="num" style="margin:0">'+
+  fmtMoney(saldo(o))+"</p></div>")+
  ((o.pagos||[]).length?'<p class="muted small">Pagos: '+o.pagos.map(function(p){
     return esc(fmtFechaCorta(p.fecha))+" "+fmtMoney(p.monto)+" "+esc(p.metodo)+
      (p.referencia?" ("+esc(p.referencia)+")":"");}).join(" · ")+"</p>":"")+
@@ -1759,7 +1807,7 @@ function vistaReportes(){
    '</div><span class="det">'+det+"</span></div>";}
  return "<h2>Reportes</h2>"+
  '<p class="lead">Ventas = pedidos <strong>confirmados y entregados</strong> por fecha del pedido; '+
- "los nuevos y cancelados quedan fuera. Cobrado = pagos con fecha en el periodo. "+
+ "los nuevos y cancelados quedan fuera de ventas, pendiente y cobrado; lo pagado en un cancelado sale aparte como devolución pendiente. Cobrado = pagos con fecha en el periodo. "+
  "Margen bruto sin envío: mercadería menos cupones, menos el costo congelado de cada línea.</p>"+
  chips("Periodo",F.periodo,[["7","7 días"],["30","30 días"],["mes","Este mes"],["todo","Todo"]],"periodo")+
  '<p class="muted small">Periodo: '+esc(r0[2])+".</p>"+
@@ -1770,7 +1818,11 @@ function vistaReportes(){
   kpi("blue","Ticket promedio",fmtMoney(r.ticket),"por pedido vendido")+
   kpi("","Margen bruto",fmtMoney(r.margen),"mercadería "+fmtMoney(r.mercaderia)+" − costo "+fmtMoney(r.costo))+
   kpi("blue","Inventario a costo",fmtMoney(r.invCosto),"a precio de venta "+fmtMoney(r.invPrecio))+
+  kpi("coral","Devoluciones pendientes",fmtMoney(r.devolucionPendiente),r.devoluciones.length+(r.devoluciones.length===1?" pedido cancelado pagado":" pedidos cancelados pagados"))+
  "</div>"+
+ (r.devoluciones.length?'<p class="warnbox"><strong>Devolución pendiente:</strong> '+
+  r.devoluciones.map(function(o){return "n.º "+o.numero+" · "+esc(o.clienteNombre)+" · "+fmtMoney(pagado(o));}).join(" · ")+
+  ". No suma como venta, cobrado ni saldo por cobrar.</p>":"")+
  '<div class="cols-eq"><section class="card"><h3 style="margin-top:0">Lo que más se vende</h3>'+
   barras(r.top)+"</section>"+
  '<section class="card"><h3 style="margin-top:0">Por categoría</h3>'+barras(r.categorias,"coral")+"</section></div>"+
@@ -1867,10 +1919,11 @@ function vistaAyuda(){
  '<p class="note"><strong>Precio claro:</strong> '+PRECIO+'.</p>'+
  qs.map(function(q){return "<details><summary>"+esc(q[0])+"</summary><p>"+esc(q[1])+"</p></details>";}).join("")+
  '<div class="card"><h3 style="margin-top:0">Soporte PixelAndina</h3>'+
- "<p>Escríbenos al <strong>"+esc(fmtPhone(SOPORTE_WA))+"</strong> y te atiende una persona.</p>"+
+ "<p>Escríbenos al <strong>"+esc(fmtPhone(SOPORTE_WA))+"</strong> o a <strong>"+esc(SOPORTE_CORREO)+"</strong> y te atiende una persona.</p>"+
  '<div class="stack">'+botonWA(SOPORTE_WA,
   "Hola, PixelAndina. Uso Catálogo que vende ("+BUILD+") y necesito ayuda.",
-  "Soporte por WhatsApp "+fmtPhone(SOPORTE_WA))+"</div>"+
+  "Soporte por WhatsApp "+fmtPhone(SOPORTE_WA))+
+  '<a class="btn sec" href="mailto:'+SOPORTE_CORREO+'?subject='+encodeURIComponent("Ayuda con Catálogo que vende ("+BUILD+")")+'">Soporte por correo '+esc(SOPORTE_CORREO)+"</a></div>"+
  '<p class="muted small">Versión '+VERSION+" ("+BUILD+"). Tus datos viven en tu dispositivo: descarga tu respaldo seguido, porque si borras los datos del navegador sin respaldo, se pierde el catálogo.</p></div></div>";
 }
 function vistaRespaldo(){
@@ -2000,12 +2053,12 @@ function exportarCSV(tipo){
      stockDe(p),vendidos[p.id]||0];}))),"text/csv;charset=utf-8");
  }else if(tipo==="pedidos"){
   descargar("pedidos-pixelandina.csv",aCSV([["numero","fecha","estado","cliente","entrega","productos",
-    "subtotal","cupon","descuento","envio","total","pagado","saldo","stockDescontado","nota"]]
+    "subtotal","cupon","descuento","envio","total","pagado","saldoPorCobrar","devolucionPendiente","stockDescontado","nota"]]
    .concat(DB.pedidos.slice().sort(function(a,b){return a.numero-b.numero;}).map(function(o){
     return [o.numero,o.fecha,ESTADOS[o.estado],o.clienteNombre,o.entrega,
      o.lineas.map(function(l){return l.cant+" x "+l.nombre+(l.variante?" ("+l.variante+")":"");}).join(" | "),
      dineroCSV(subtotalLineas(o.lineas)),o.cuponCodigo||"",dineroCSV(o.descuento),
-     dineroCSV(o.envio),dineroCSV(totalPedido(o)),dineroCSV(pagado(o)),dineroCSV(saldo(o)),
+     dineroCSV(o.envio),dineroCSV(totalPedido(o)),dineroCSV(pagado(o)),dineroCSV(saldoPorCobrar(o)),dineroCSV(devolucionPendiente(o)),
      o.stockDescontado?"si":"no",o.nota||""];}))),"text/csv;charset=utf-8");
  }else if(tipo==="clientes"){
   descargar("clientes-pixelandina.csv",aCSV([["nombre","whatsapp","direccion","pedidos","porCobrar","nota"]]
@@ -2023,6 +2076,14 @@ var confirmacionPendiente=null, importPendiente=null;
 function confirmar(titulo,texto,boton,fn){
  confirmacionPendiente={fn:fn};
  ir("confirmar",{titulo:titulo,texto:texto,boton:boton});
+}
+function avisoStockPedido(pid,vid){
+ var l=lineasDesdeItems(PED.items).filter(function(x){
+  return x.pid===pid&&(x.vid||"")===(vid||"");})[0];
+ if(!l||l.cant<=l.hay)return "";
+ return "Ojo: "+l.nombre+(l.variante?" ("+l.variante+")":"")+
+  (l.hay<=0?" está agotado":": pide "+l.cant+" y hay "+l.hay)+
+  ". Puedes guardarlo como nuevo, pero no se podrá confirmar hasta que alcance el stock.";
 }
 var ACCIONES={
  "ir":function(el){ir(el.getAttribute("data-v"),{},el.getAttribute("data-nav")?"raiz":undefined);},
@@ -2138,18 +2199,20 @@ var ACCIONES={
     return {pid:l.pid,vid:l.vid||"",cant:l.cant};})};
    guardarPED();ir("pedido-form",{id:o.id});},
  "ped-agregar":function(el){
+   /* aviso temprano definido abajo en avisoStockPedido */
    var pid=el.getAttribute("data-id"),vid=el.getAttribute("data-z")||"";
    var i=PED.items.filter(function(x){return x.pid===pid&&(x.vid||"")===vid;})[0];
    if(i)i.cant=Math.min(100000,i.cant+1);else PED.items.push({pid:pid,vid:vid,cant:1});
    guardarPED();render();
-   var p=producto(pid);
-   toast((p?p.nombre:"Producto")+" agregado al pedido.");},
+   var p=producto(pid),aviso=avisoStockPedido(pid,vid);
+   toast(aviso||((p?p.nombre:"Producto")+" agregado al pedido."));},
  "ped-cant":function(el){
    var pid=el.getAttribute("data-id"),vid=el.getAttribute("data-z")||"",n=+el.getAttribute("data-n");
    PED.items=PED.items.map(function(i){
     if(i.pid===pid&&(i.vid||"")===vid)i.cant+=n;return i;
    }).filter(function(i){return i.cant>=1;});
-   guardarPED();render();},
+   guardarPED();render();
+   var aviso=avisoStockPedido(pid,vid);if(aviso)toast(aviso);},
  "ped-quitar":function(el){
    var pid=el.getAttribute("data-id"),vid=el.getAttribute("data-z")||"";
    PED.items=PED.items.filter(function(i){return !(i.pid===pid&&(i.vid||"")===vid);});
@@ -2187,16 +2250,19 @@ var ACCIONES={
     o.stockDescontado?
      "Este pedido ya descontó stock: al cancelarlo, el stock vuelve exactamente una vez."+
      (pagado(o)>0?" Tiene "+fmtMoney(pagado(o))+" pagados: la devolución al cliente la acuerdas tú; el pago queda en el historial.":""):
-     "Es un pedido nuevo y nunca descontó stock: cancelarlo no toca el inventario.",
+     "Es un pedido nuevo y nunca descontó stock: cancelarlo no toca el inventario."+
+     (pagado(o)>0?" Tiene "+fmtMoney(pagado(o))+" pagados: quedarán como devolución pendiente, sin saldo por cobrar.":""),
     "Sí, cancelar el pedido",function(){
      if(o.estado==="cancelado"){render();return;}
      snapshot();
      var volvio=revertirStock(DB.productos,o);
      o.estado="cancelado";
      auditar("Pedido cancelado","N.º "+o.numero+" · "+o.clienteNombre+
-      (volvio?" · stock devuelto":" · sin tocar stock"));
+      (volvio?" · stock devuelto":" · sin tocar stock")+
+      (pagado(o)>0?" · devolución pendiente "+fmtMoney(pagado(o)):""));
      guardar();render();
-     toast(volvio?"Pedido cancelado y stock devuelto.":"Pedido cancelado. El stock no se tocó.",true);});},
+     toast((volvio?"Pedido cancelado y stock devuelto.":"Pedido cancelado. El stock no se tocó.")+
+      (pagado(o)>0?" Devolución pendiente: "+fmtMoney(pagado(o))+".":""),true);});},
  "nuevo-cobro":function(el){ir("cobro-form",{id:el.getAttribute("data-id")});},
  "comprobante":function(el){ir("comprobante",{id:el.getAttribute("data-id")});},
  "copiar-comprobante":function(el){
@@ -2709,7 +2775,7 @@ window.__catalogoTest={BUILD:BUILD,parseMoney:parseMoney,fmtMoney:fmtMoney,normP
  configPublica:configPublica,validarPublica:validarPublica,validarRespaldo:validarRespaldo,
  calcEnvio:calcEnvio,aplicarCupon:aplicarCupon,confirmarPedidoStock:confirmarPedidoStock,
  revertirStock:revertirStock,faltantes:faltantes,stockDe:stockDe,estadoStock:estadoStock,
- precioVenta:precioVenta,totalPedido:totalPedido,saldo:saldo,pagado:pagado,reporte:reporte,
+ precioVenta:precioVenta,totalPedido:totalPedido,saldo:saldo,saldoPorCobrar:saldoPorCobrar,devolucionPendiente:devolucionPendiente,pagado:pagado,reporte:reporte,
  mensajePedidoPublico:mensajePedidoPublico,subtotalLineas:subtotalLineas,esc:esc,toast:toast,
  hoyISO:hoyISO,sumaDias:sumaDias,getDB:function(){return DB;},
  getTienda:function(){return tienda;},enlacePublico:enlacePublico};
