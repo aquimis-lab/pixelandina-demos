@@ -6,4 +6,4 @@ App web instalable (PWA) para empresas y equipos de limpieza, anfitriones Airbnb
 
 **Local-first honesto:** sin backend. Los datos y las fotos (comprimidas, máximo 6 por trabajo) viven solo en este dispositivo; no sincroniza entre teléfonos y no envía WhatsApp automático (cada mensaje se abre ya escrito para revisarlo). Funciona sin internet tras la primera carga.
 
-Sin dependencias externas, fuentes del sistema. BUILD 1.0-r1.
+Sin dependencias externas, fuentes del sistema. BUILD 1.0-r2.

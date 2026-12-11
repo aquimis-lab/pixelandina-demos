@@ -5,7 +5,7 @@
    Local-first honesto: los datos y las fotos viven solo en este dispositivo
    (localStorage). No hay cuentas, no sincroniza entre teléfonos y no envía
    WhatsApp automático: cada mensaje se abre ya escrito para revisarlo. */
-var BUILD="1.0-r1", VERSION="1.0";
+var BUILD="1.0-r2", VERSION="1.0";
 var DB_KEY="pixelandina-casa-limpia-v1";
 var DRAFT_KEY="pixelandina-casa-limpia-borradores-v1";
 var SOPORTE_WA="593939462496";
@@ -340,14 +340,20 @@ var ICONOS={
  doc:'<path d="M6 3h8l4 4v14H6V3ZM14 3v4h4M9 12h6M9 16h6"/>'
 };
 function icono(n,t){return '<svg width="'+(t||26)+'" height="'+(t||26)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONOS[n]||"")+"</svg>";}
-function logoSVG(){return '<svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#063a4a"/><path d="M8 23 24 9l16 14" fill="none" stroke="#b7e26b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v17a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V21" fill="#fff"/><path d="M18 31l4.5 4.5L31 26" fill="none" stroke="#066a7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="39" cy="9" r="3" fill="#7fd4e6"/><circle cx="43" cy="16" r="2" fill="#b7e26b"/></svg>';}
+function logoSVG(){return '<svg width="32" height="32" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="10" fill="#063a4a"/><path d="M8 23 24 9l16 14" fill="none" stroke="#b7e26b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 21v17a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2V21" fill="#fff"/><path d="M18 31l4.5 4.5L31 26" fill="none" stroke="#066a7d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>';}
 function iniciales(n){return String(n||"?").trim().split(/\s+/).slice(0,2)
  .map(function(x){return x[0]||"";}).join("").toUpperCase();}
 function avatar(n){var s=0;String(n).split("").forEach(function(c){s+=c.charCodeAt(0);});
  return '<span class="avatar c'+((s%4)+1)+'" aria-hidden="true">'+esc(iniciales(n))+"</span>";}
 function tagEstado(e){return '<span class="tag '+ESTADO_TAG[e]+'">'+esc(ESTADOS[e])+"</span>";}
 function vacio(t,d,btn){return '<div class="empty"><p class="big">'+esc(t)+'</p><p class="muted">'+esc(d)+"</p>"+(btn||"")+"</div>";}
-function volver(destino,texto){return '<button class="back noprint" data-act="ir" data-v="'+destino+'">‹ '+esc(texto||"Volver")+"</button>";}
+function volver(destino,texto){
+ var origen=historialNav[historialNav.length-1];
+ if(origen)return '<button class="back noprint" data-act="regresar">‹ '+esc(etiquetaVista(origen.view,origen.P))+"</button>";
+ return '<button class="back noprint" data-act="ir" data-v="'+destino+'">‹ '+esc(texto||"Volver")+"</button>";}
+function botonRegreso(fallback){
+ var origen=historialNav[historialNav.length-1];
+ return origen?'<button class="back noprint" data-act="regresar">‹ '+esc(etiquetaVista(origen.view,origen.P))+"</button>":fallback;}
 function buscador(clave,ph){
  return '<div class="searchbar"><label for="q-'+clave+'" class="small">Buscar</label>'+
  '<input id="q-'+clave+'" type="search" data-buscar="'+clave+'" value="'+esc(F[clave]||"")+'" placeholder="'+esc(ph)+'"></div>';}
@@ -357,14 +363,68 @@ function coincide(q,texto){return !q||String(texto).toLowerCase().indexOf(q.toLo
 var view="hoy", P={};
 var F={fecha:hoyISO(),qProp:"",qClientes:"",qEquipo:"",qServicios:"",qHist:"",qRuta:"",
  filtroProp:"todas",periodo:"7"};
-function ir(v,p){view=v;P=p||{};render();window.scrollTo(0,0);}
+var historialNav=[],navOrigen=null;
+var VISTAS_RAIZ=["hoy","ruta","propiedades","reportes","mas"];
+function copiaParams(p){return Object.assign({},p||{});}
+function etiquetaVista(v,p){
+ p=p||{};
+ if(v==="lista")return {hoy:"Trabajos de hoy","en-curso":"En curso",tocan:"Lugares que tocan",
+  "sin-programar":"Sin programar","sin-asignar":"Sin asignar","por-cobrar":"Por cobrar",
+  novedades:"Novedades",insumos:"Insumos"}[p.tipo]||"Lista";
+ if(v==="propiedad"){var pr=propiedad(p.id);return pr?pr.nombre:"Propiedad";}
+ if(v==="cliente"){var cl=cliente(p.id);return cl?cl.nombre:"Cliente";}
+ return {hoy:"Hoy",ruta:"Ruta",propiedades:"Propiedades",reportes:"Reportes",mas:"Más",
+  clientes:"Clientes",equipo:"Equipo",servicios:"Servicios",ranking:"Ranking",trabajo:"Trabajo",
+  "trabajo-form":"Trabajo","cobro-form":"Cobro",comprobante:"Comprobante",
+  "propiedad-form":"Propiedad","zona-form":"Zona","cliente-form":"Cliente",
+  "persona-form":"Equipo","servicio-form":"Servicio",historial:"Historial",ajustes:"Ajustes",
+  ayuda:"Ayuda",respaldo:"Respaldo",confirmar:"Confirmación",configurar:"Configuración"}[v]||"Volver";}
+function entradaActual(){return {view:view,P:copiaParams(P),nav:navOrigen};}
+function mismaEntrada(a,v,p){
+ if(!a||a.view!==v)return false;
+ p=p||{};
+ if(p.id||a.P.id)return String(p.id||"")===String(a.P.id||"");
+ if(p.tipo||a.P.tipo)return String(p.tipo||"")===String(a.P.tipo||"");
+ return true;}
+function ir(v,p,modo){
+ p=p||{};
+ if(modo==="raiz"||VISTAS_RAIZ.indexOf(v)>=0){historialNav=[];navOrigen=v;}
+ else if(modo!=="reemplazar"){
+  if(!mismaEntrada(entradaActual(),v,p)){
+   historialNav.push(entradaActual());
+   if(historialNav.length>30)historialNav.shift();
+  }
+  if(!navOrigen)navOrigen=navCanonica(view);
+ }
+ view=v;P=p;render();window.scrollTo(0,0);}
+/* Tras guardar/borrar: si el destino ya estaba en el camino, se vuelve a ese
+   punto sin dejar formularios ni confirmaciones como "origen"; si es nuevo,
+   reemplaza el formulario y conserva el origen real anterior. */
+function irTrasGuardar(v,p){
+ p=p||{};
+ if(VISTAS_RAIZ.indexOf(v)>=0){ir(v,p,"raiz");return;}
+ if(mismaEntrada(entradaActual(),v,p)){view=v;P=p;render();window.scrollTo(0,0);return;}
+ for(var i=historialNav.length-1;i>=0;i--){
+  if(mismaEntrada(historialNav[i],v,p)){
+   navOrigen=historialNav[i].nav;historialNav=historialNav.slice(0,i);
+   view=v;P=p;render();window.scrollTo(0,0);return;
+  }
+ }
+ ir(v,p,"reemplazar");}
+function regresar(){
+ var e=historialNav.pop();
+ if(!e){ir("hoy",{},"raiz");return;}
+ view=e.view;P=copiaParams(e.P);navOrigen=e.nav;render();window.scrollTo(0,0);}
 var toastTimer=null,undoSnapshot=null;
 function toast(msg,conDeshacer){
  var t=document.getElementById("toast");
  t.innerHTML='<div class="box"><p>'+esc(msg)+"</p>"+
   (conDeshacer?'<button data-act="deshacer">Deshacer</button>':"")+"</div>";
  t.className="show";clearTimeout(toastTimer);
- toastTimer=setTimeout(function(){t.className="";undoSnapshot=null;},conDeshacer?5500:3800);
+ /* Reserva exacta: ni el aviso largo ni el CTA tapan el último contenido. */
+ document.documentElement.style.setProperty("--toast-alto",Math.ceil(t.getBoundingClientRect().height)+"px");
+ toastTimer=setTimeout(function(){t.className="";undoSnapshot=null;
+  document.documentElement.style.setProperty("--toast-alto","0px");},conDeshacer?5500:3800);
 }
 function snapshot(){undoSnapshot=JSON.stringify(DB);}
 function borradores(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");}catch(e){return {};}}
@@ -425,14 +485,26 @@ function checks(nombre,opciones,sel){
   '<p class="ferr" id="err-'+nombre+'" hidden></p>';
 }
 function mostrarErrores(errores){
- var primero=null;
+ var t=document.getElementById("toast");
+ if(t){t.className="";t.innerHTML="";clearTimeout(toastTimer);document.documentElement.style.setProperty("--toast-alto","0px");}
+ var candidatos=[];
  Object.keys(errores).forEach(function(n){
   var e=document.getElementById("err-"+n);
   if(e){e.textContent=errores[n];e.hidden=false;}
-  var f=document.getElementById("f-"+n);
-  if(f){f.setAttribute("aria-invalid","true");if(!primero)primero=f;}
+  var f=document.getElementById("f-"+n)||document.querySelector('[name="'+n+'"]');
+  if(f){f.setAttribute("aria-invalid","true");candidatos.push({campo:f,error:e});}
+  else if(e)candidatos.push({campo:e,error:e});
  });
- if(primero)primero.focus();
+ candidatos.sort(function(a,b){
+  return a.campo.compareDocumentPosition(b.campo)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1;});
+ if(candidatos.length){
+  var primero=candidatos[0].campo;
+  requestAnimationFrame(function(){
+   /* El centro del viewport deja campo y error por encima de CTA, toast y barra. */
+   primero.scrollIntoView({block:"center",inline:"nearest"});
+   if(primero.focus)primero.focus({preventScroll:true});
+  });
+ }
  return Object.keys(errores).length>0;
 }
 function datosForm(form){
@@ -451,12 +523,16 @@ function botonWA(tel,msg,texto){
 /* ---------- marco ---------- */
 var NAV=[["hoy","Hoy","hoy"],["ruta","Ruta","ruta"],["propiedades","Lugares","casa"],
  ["reportes","Reportes","reportes"],["mas","Más","mas"]];
-function navActual(){
+function navCanonica(v){
  if(["clientes","cliente","cliente-form","equipo","persona-form","servicios","servicio-form",
-  "historial","ajustes","ayuda","respaldo","ranking"].indexOf(view)>=0)return "mas";
- if(["propiedad","propiedad-form","zona-form"].indexOf(view)>=0)return "propiedades";
- if(["trabajo","trabajo-form","cobro-form","comprobante","lista"].indexOf(view)>=0)return "ruta";
- return view;
+  "historial","ajustes","ayuda","respaldo","ranking"].indexOf(v)>=0)return "mas";
+ if(["propiedad","propiedad-form","zona-form"].indexOf(v)>=0)return "propiedades";
+ if(["trabajo","trabajo-form","cobro-form","comprobante"].indexOf(v)>=0)return "ruta";
+ if(v==="lista")return "hoy";
+ return VISTAS_RAIZ.indexOf(v)>=0?v:"hoy";
+}
+function navActual(){
+ return VISTAS_RAIZ.indexOf(view)>=0?view:(navOrigen||navCanonica(view));
 }
 function render(){
  var app=document.getElementById("app");
@@ -483,7 +559,7 @@ function render(){
   '<button class="btn sec auto" data-act="borrar-ejemplo">Borrar ejemplo</button></div></div>':"")+
  '<main class="wrap">'+fn()+"</main>"+cta+
  '<nav class="bottom" aria-label="Principal"><div class="in">'+NAV.map(function(n){
-  return '<button data-act="ir" data-v="'+n[0]+'"'+(navActual()===n[0]?' aria-current="page"':"")+
+  return '<button data-act="ir" data-nav="1" data-v="'+n[0]+'"'+(navActual()===n[0]?' aria-current="page"':"")+
    '><span class="ic">'+icono(n[2])+"</span>"+n[1]+"</button>";}).join("")+"</div></nav>";
 }
 function renderConFoco(id){
@@ -672,8 +748,8 @@ function vistaRuta(){
  '<div class="dia"><div class="t">'+esc(fmtFecha(f))+'</div><div class="d">'+vivos.length+" trabajo"+
  (vivos.length===1?"":"s")+" · "+fmtMoney(vivos.reduce(function(a,t){return a+t.precio;},0))+" esperado</div></div>"+
  '<button class="navb" data-act="dia" data-id="1" aria-label="Día siguiente">›</button></div>'+
- '<div class="row"><button class="btn sec" data-act="dia-hoy">Ir a hoy</button>'+
- '<div><label for="ruta-fecha" class="small">Saltar a una fecha</label>'+
+ '<div class="ruta-controles"><button class="btn sec" data-act="dia-hoy">Ir a hoy</button>'+
+ '<div class="campo-fecha"><label for="ruta-fecha" class="small">Saltar a una fecha</label>'+
  '<input id="ruta-fecha" type="date" value="'+f+'" data-change="fecha-ruta"></div></div>'+
  buscador("qRuta","Propiedad, zona o persona…")+
  (ts.length?'<ol class="tl">'+ts.map(function(t){
@@ -778,7 +854,7 @@ function vistaZonaForm(){
  var z=P.z?porId(p.zonas,P.z):null;
  var clave="zona-"+p.id+"-"+(z?z.id:"nueva");
  var v=conBorrador(clave,z?{nombre:z.nombre,frec:z.frec,ultima:z.ultima||""}:{nombre:"",frec:"",ultima:""});
- return '<div class="formwrap"><button class="back" data-act="propiedad" data-id="'+p.id+'">‹ '+esc(p.nombre)+"</button>"+
+ return '<div class="formwrap">'+botonRegreso('<button class="back" data-act="propiedad" data-id="'+p.id+'">‹ '+esc(p.nombre)+"</button>")+
  "<h2>"+(z?"Editar zona":"Nueva zona")+"</h2>"+avisoBorrador(v)+
  '<form data-form="zona" data-draft="'+clave+'" data-id="'+p.id+'" data-z="'+(z?z.id:"")+'" novalidate>'+
  campo("Nombre de la zona","nombre",v.nombre,{ph:"Ej.: Cocina",maxlen:80})+
@@ -797,7 +873,7 @@ function saldoCliente(id){
 }
 function vistaClientes(){
  var cs=DB.clientes.filter(function(c){return coincide(F.qClientes,c.nombre+" "+(c.tel||""));});
- return '<h2>Clientes</h2><p class="lead">Quién te paga, su WhatsApp y cuánto te debe.</p>'+
+ return volver("mas","Más")+'<h2>Clientes</h2><p class="lead">Quién te paga, su WhatsApp y cuánto te debe.</p>'+
  buscador("qClientes","Nombre…")+
  (cs.length?'<div class="list">'+cs.map(function(c){
    var s=saldoCliente(c.id),n=DB.propiedades.filter(function(p){return p.clienteId===c.id;}).length;
@@ -848,7 +924,7 @@ function vistaClienteForm(){
 }
 function vistaEquipo(){
  var ps=DB.equipo.filter(function(p){return coincide(F.qEquipo,p.nombre+" "+p.rol);});
- return '<h2>Equipo</h2><p class="lead">Puntos claros: 10 por trabajo terminado + 1 por tarea marcada. La rotación se sugiere al asignar; decides tú.</p>'+
+ return volver("mas","Más")+'<h2>Equipo</h2><p class="lead">Puntos claros: 10 por trabajo terminado + 1 por tarea marcada. La rotación se sugiere al asignar; decides tú.</p>'+
  buscador("qEquipo","Nombre o rol…")+
  (ps.length?'<div class="list">'+ps.map(function(p){
    var x=puntosPersona(p.id);
@@ -892,7 +968,7 @@ function vistaPersonaForm(){
 }
 function vistaServicios(){
  var ss=DB.servicios.filter(function(s){return coincide(F.qServicios,s.nombre);});
- return '<h2>Servicios</h2><p class="lead">Regular, profunda, salida Airbnb, post-obra… cada uno con su checklist plantilla.</p>'+
+ return volver("mas","Más")+'<h2>Servicios</h2><p class="lead">Regular, profunda, salida Airbnb, post-obra… cada uno con su checklist plantilla.</p>'+
  buscador("qServicios","Nombre del servicio…")+
  (ss.length?'<div class="list">'+ss.map(function(s){
    return '<button class="item" data-act="editar-servicio" data-id="'+s.id+'">'+icono("spray")+
@@ -913,7 +989,7 @@ function vistaServicioForm(){
  avisoBorrador(v)+
  '<form data-form="servicio" data-draft="'+clave+'" data-id="'+(s?s.id:"")+'" novalidate>'+
  campo("Nombre","nombre",v.nombre,{ph:"Ej.: Salida Airbnb completa",maxlen:120})+
- '<div class="row"><div>'+campo("Duración estimada (minutos)","dur",v.dur,{type:"number",min:10,max:1440,step:5,mode:"numeric"})+"</div><div>"+
+ '<div class="campos-2"><div>'+campo("Duración estimada (minutos)","dur",v.dur,{type:"number",min:10,max:1440,step:5,mode:"numeric"})+"</div><div>"+
  campo("Precio sugerido (USD)","precio",v.precio,{mode:"decimal",ph:"30,00"})+"</div></div>"+
  '<fieldset><legend>Lista de verificación</legend><p class="muted small">Marca las tareas que incluye. En cada trabajo se marcan una por una.</p>'+
  checks("tareas",TAREAS_CATALOGO.map(function(t){return [t,t];}),comoLista(v.tareas))+
@@ -970,9 +1046,9 @@ function vistaTrabajoForm(){
   props.map(function(x){return [x.id,x.nombre+(x.zona?" · "+x.zona:"")];})),{rerender:true})+
  selector("Servicio","servId",v.servId,[["","Elige el servicio…"]].concat(
   servs.map(function(x){return [x.id,x.nombre+" · "+fmtDur(x.dur)+" · "+fmtMoney(x.precio)];})),{rerender:true})+
- '<div class="row"><div>'+campo("Fecha","fecha",v.fecha,{type:"date",rerender:true})+"</div><div>"+
+ '<div class="campos-2 fecha-hora"><div>'+campo("Fecha","fecha",v.fecha,{type:"date",rerender:true})+"</div><div>"+
  campo("Hora","hora",v.hora,{type:"time"})+"</div></div>"+
- '<div class="row"><div>'+campo("Duración (minutos)","dur",dur,{type:"number",min:10,max:1440,step:5,mode:"numeric"})+"</div><div>"+
+ '<div class="campos-2"><div>'+campo("Duración (minutos)","dur",dur,{type:"number",min:10,max:1440,step:5,mode:"numeric"})+"</div><div>"+
  campo("Precio de este trabajo (USD)","precio",precio,{mode:"decimal",ph:"25,00",cls:"money",
   hint:"Sugerido de la propiedad o el servicio; queda congelado al guardar."})+"</div></div>"+
  (!t&&p?'<fieldset><legend>Zonas de esta limpieza</legend>'+
@@ -1034,9 +1110,16 @@ function vistaTrabajo(){
  (acciones.length?'<div class="stack">'+acciones.map(function(a){
    return '<button class="btn '+a[2]+' huge" data-act="'+a[0]+'" data-id="'+t.id+'">'+a[1]+"</button>";}).join("")+"</div>":"")+
  "<h3>Lista de verificación ("+tareasHechas(t)+"/"+(t.checklist||[]).length+")</h3>"+
+ (["programado","confirmado"].indexOf(t.estado)>=0?
+  '<p class="note small" id="checklist-ayuda">La lista se marca cuando inicies la limpieza.'+
+  (tareasHechas(t)?" Las marcas que ya tenía se conservan, sin perder trabajo.":"")+"</p>":
+  ["cancelado","no-se-pudo"].indexOf(t.estado)>=0?
+  '<p class="note small" id="checklist-ayuda">Este trabajo no se hizo; la lista queda solo como registro.</p>':"")+
  ((t.checklist||[]).length?'<div class="checklist">'+t.checklist.map(function(c){
+   var bloqueada=["en-curso","pausado","terminado"].indexOf(t.estado)<0;
    return '<button class="task'+(c.hecha?" hecha":"")+'" data-act="toggle-tarea" data-id="'+t.id+'" data-z="'+c.id+
-    '" aria-pressed="'+!!c.hecha+'"><span class="box" aria-hidden="true">'+(c.hecha?"✓":"")+
+    '" aria-pressed="'+!!c.hecha+'"'+(bloqueada?' disabled aria-describedby="checklist-ayuda"':"")+
+    '><span class="box" aria-hidden="true">'+(c.hecha?"✓":"")+
     '</span><span class="tx">'+esc(c.texto)+"</span>"+
     (c.zonaId?'<span class="tag teal">zona</span>':"")+"</button>";}).join("")+"</div>"+
   '<p class="muted small">Al terminar, solo las zonas marcadas actualizan el semáforo. Lo no marcado no se da por hecho.</p>':
@@ -1101,7 +1184,7 @@ function vistaCobroForm(){
  var t=porId(DB.trabajos,P.id);if(!t)return vistaRuta();
  var clave="cobro-"+t.id;
  var v=conBorrador(clave,{monto:"",metodo:"",ref:""});
- return '<div class="formwrap"><button class="back" data-act="trabajo" data-id="'+t.id+'">‹ Trabajo</button>'+
+ return '<div class="formwrap">'+botonRegreso('<button class="back" data-act="trabajo" data-id="'+t.id+'">‹ Trabajo</button>')+
  '<h2>Registrar cobro</h2><p class="lead">'+esc((propiedad(t.propId)||{}).nombre||"")+" · saldo "+
  fmtMoney(Math.max(0,saldo(t)))+" de "+fmtMoney(t.precio)+"</p>"+avisoBorrador(v)+
  '<form data-form="cobro" data-draft="'+clave+'" data-id="'+t.id+'" novalidate>'+
@@ -1116,12 +1199,12 @@ function textoComprobante(t){
  return DB.negocio.nombre+" — Comprobante interno (no es factura del SRI)\n"+
   "Cliente: "+(cl?cl.nombre:"")+"\nPropiedad: "+(p?p.nombre:"")+"\nServicio: "+(s?s.nombre:"")+
   "\nFecha: "+fmtFecha(t.fecha)+" "+fmtHora(t.hora)+"\nTotal: "+fmtMoney(t.precio)+
-  "\nCobrado: "+fmtMoney(pagado(t))+"\nSaldo: "+fmtMoney(Math.max(0,saldo(t)));
+  "\nPagado: "+fmtMoney(pagado(t))+"\nSaldo: "+fmtMoney(Math.max(0,saldo(t)));
 }
 function vistaComprobante(){
  var t=porId(DB.trabajos,P.id);if(!t)return vistaRuta();
  var p=propiedad(t.propId),cl=p?cliente(p.clienteId):null,s=servicio(t.servId);
- return '<div class="formwrap"><button class="back noprint" data-act="trabajo" data-id="'+t.id+'">‹ Trabajo</button>'+
+ return '<div class="formwrap">'+botonRegreso('<button class="back noprint" data-act="trabajo" data-id="'+t.id+'">‹ Trabajo</button>')+
  '<div class="receipt"><div class="rhead">'+logoSVG()+'<div class="neg">'+esc(DB.negocio.nombre)+"</div>"+
  '<p class="muted small">Comprobante interno de limpieza · CasaLimpia, PixelAndina'+
  (DB.negocio.wa?" · "+fmtPhone(DB.negocio.wa):"")+"</p></div>"+
@@ -1135,7 +1218,8 @@ function vistaComprobante(){
  '<div class="kv"><span class="k">Total</span><span class="v">'+fmtMoney(t.precio)+"</span></div>"+
  (t.pagos||[]).map(function(pg){return '<div class="kv"><span class="k">Cobro '+esc(fmtFechaCorta(pg.fecha||t.fecha))+
    " · "+esc(pg.metodo)+'</span><span class="v">'+fmtMoney(pg.monto)+"</span></div>";}).join("")+
- '<div class="saldo"><span class="muted">'+(saldo(t)>0?"Saldo pendiente":"Pagado completo")+
+ '<div class="kv"><span class="k">Pagado</span><span class="v">'+fmtMoney(pagado(t))+"</span></div>"+
+ '<div class="saldo"><span class="muted">'+(saldo(t)>0?"Saldo pendiente":"Saldo · pagado completo")+
  '</span><div class="num">'+fmtMoney(Math.max(0,saldo(t)))+"</div></div>"+
  '<p class="warnbox">Este comprobante es interno, para tu control y el de tu cliente. <strong>No es factura del SRI</strong> ni la reemplaza.</p></div>'+
  '<div class="stack noprint"><button class="btn coral" data-act="imprimir">Imprimir o guardar PDF</button>'+
@@ -1461,20 +1545,23 @@ function terminarTrabajo(t){
  var n=aplicarZonasMarcadas(t);
  auditar("Trabajo terminado",descTrabajo(t)+" · "+tareasHechas(t)+"/"+t.checklist.length+
   " tareas · "+n+" zonas actualizadas"+(minutosReales(t)!=null?" · tiempo real "+fmtDur(minutosReales(t)):""));
- guardar();ir("trabajo",{id:t.id});
+ guardar();irTrasGuardar("trabajo",{id:t.id});
  toast("Terminado. "+n+" zona"+(n===1?"":"s")+" al día en el semáforo"+
   (saldo(t)>0?"; saldo "+fmtMoney(saldo(t)):"")+".",true);
 }
 var ACCIONES={
- "ir":function(el){ir(el.getAttribute("data-v"));},
+ "ir":function(el){ir(el.getAttribute("data-v"),{},el.getAttribute("data-nav")?"raiz":undefined);},
+ "regresar":function(){regresar();},
  "deshacer":function(){
    if(!undoSnapshot)return;
    DB=JSON.parse(undoSnapshot);undoSnapshot=null;guardar();render();
    toast("Listo, quedó como estaba.");},
- "confirmar-si":function(){var c=confirmacionPendiente;confirmacionPendiente=null;if(c)c.fn();},
- "confirmar-no":function(){var c=confirmacionPendiente;confirmacionPendiente=null;
-   ir(c?c.volverA:"hoy",c?c.params:{});},
- "cargar-ejemplo":function(){cargarEjemplo();ir("hoy");
+ "confirmar-si":function(){var c=confirmacionPendiente;confirmacionPendiente=null;if(!c)return;
+   var e=historialNav.pop();
+   if(e){view=e.view;P=copiaParams(e.P);navOrigen=e.nav;}
+   c.fn();},
+ "confirmar-no":function(){confirmacionPendiente=null;regresar();},
+ "cargar-ejemplo":function(){cargarEjemplo();ir("hoy",{},"raiz");
    toast("Ejemplo cargado. Es ficticio y se borra cuando quieras.");},
  "borrar-ejemplo":function(){
    var extra=DB.trabajos.some(function(t){return t.id.indexOf("ej-")!==0;})||
@@ -1485,7 +1572,7 @@ var ACCIONES={
     (extra?" OJO: también hay datos que agregaste tú sobre el ejemplo y se irán igual.":"")+
     " Tendrás unos segundos para deshacer.",
     "Sí, borrar el ejemplo",function(){
-     snapshot();DB=dbVacia();guardar();ir("hoy");
+     snapshot();DB=dbVacia();guardar();ir("hoy",{},"raiz");
      toast("Ejemplo borrado. Empieza con tu negocio cuando quieras.",true);});},
  "lista":function(el){ir("lista",{tipo:el.getAttribute("data-id")});},
  "dia":function(el){F.fecha=sumaDias(F.fecha,+el.getAttribute("data-id"));render();},
@@ -1525,7 +1612,7 @@ var ACCIONES={
    confirmar("Borrar zona","Se borrará «"+z.nombre+"» del semáforo de "+p.nombre+". Puedes deshacerlo por unos segundos.",
     "Sí, borrar",function(){snapshot();
      p.zonas=p.zonas.filter(function(x){return x.id!==z.id;});
-     auditar("Zona borrada",p.nombre+" · "+z.nombre);guardar();ir("propiedad",{id:p.id});
+     auditar("Zona borrada",p.nombre+" · "+z.nombre);guardar();irTrasGuardar("propiedad",{id:p.id});
      toast("Zona borrada: "+z.nombre,true);});},
  "borrar-propiedad":function(el){var p=propiedad(el.getAttribute("data-id"));if(!p)return;
    var usos=DB.trabajos.filter(function(t){return t.propId===p.id;}).length;
@@ -1533,25 +1620,25 @@ var ACCIONES={
    confirmar("Borrar propiedad","Se borrará «"+p.nombre+"» de este dispositivo. Puedes deshacerlo por unos segundos.",
     "Sí, borrar",function(){snapshot();
      DB.propiedades=DB.propiedades.filter(function(x){return x.id!==p.id;});
-     auditar("Propiedad borrada",p.nombre);guardar();ir("propiedades");toast("Borrada: "+p.nombre,true);});},
+     auditar("Propiedad borrada",p.nombre);guardar();irTrasGuardar("propiedades");toast("Borrada: "+p.nombre,true);});},
  "borrar-cliente":function(el){var c=cliente(el.getAttribute("data-id"));if(!c)return;
    if(DB.propiedades.some(function(p){return p.clienteId===c.id;})){
     toast("No se borra: tiene propiedades. Borra o reasigna primero sus propiedades.");return;}
    confirmar("Borrar cliente","Se borrará «"+c.nombre+"». Puedes deshacerlo por unos segundos.","Sí, borrar",
     function(){snapshot();DB.clientes=DB.clientes.filter(function(x){return x.id!==c.id;});
-     auditar("Cliente borrado",c.nombre);guardar();ir("clientes");toast("Borrado: "+c.nombre,true);});},
+     auditar("Cliente borrado",c.nombre);guardar();irTrasGuardar("clientes");toast("Borrado: "+c.nombre,true);});},
  "borrar-persona":function(el){var p=persona(el.getAttribute("data-id"));if(!p)return;
    if(DB.trabajos.some(function(t){return (t.personas||[]).indexOf(p.id)>=0;})){
     toast("No se borra: tiene trabajos en el historial. Márcala inactiva.");return;}
    confirmar("Borrar persona","Se borrará «"+p.nombre+"». Puedes deshacerlo por unos segundos.","Sí, borrar",
     function(){snapshot();DB.equipo=DB.equipo.filter(function(x){return x.id!==p.id;});
-     auditar("Persona borrada",p.nombre);guardar();ir("equipo");toast("Borrada: "+p.nombre,true);});},
+     auditar("Persona borrada",p.nombre);guardar();irTrasGuardar("equipo");toast("Borrada: "+p.nombre,true);});},
  "borrar-servicio":function(el){var s=servicio(el.getAttribute("data-id"));if(!s)return;
    if(DB.trabajos.some(function(t){return t.servId===s.id;})){
     toast("No se borra: tiene trabajos en el historial. Márcalo inactivo.");return;}
    confirmar("Borrar servicio","Se borrará «"+s.nombre+"». Puedes deshacerlo por unos segundos.","Sí, borrar",
     function(){snapshot();DB.servicios=DB.servicios.filter(function(x){return x.id!==s.id;});
-     auditar("Servicio borrado",s.nombre);guardar();ir("servicios");toast("Borrado: "+s.nombre,true);});},
+     auditar("Servicio borrado",s.nombre);guardar();irTrasGuardar("servicios");toast("Borrado: "+s.nombre,true);});},
  "confirmar-trabajo":function(el){var t=porId(DB.trabajos,el.getAttribute("data-id"));if(!t)return;
    snapshot();t.estado="confirmado";auditar("Trabajo confirmado",descTrabajo(t));
    guardar();render();toast("Confirmado: "+descTrabajo(t),true);},
@@ -1578,6 +1665,8 @@ var ACCIONES={
    else terminarTrabajo(t);},
  "toggle-tarea":function(el){var t=porId(DB.trabajos,el.getAttribute("data-id"));if(!t)return;
    var c=porId(t.checklist,el.getAttribute("data-z"));if(!c)return;
+   if(["en-curso","pausado","terminado"].indexOf(t.estado)<0){
+    toast("Inicia la limpieza para marcar la lista. Las marcas guardadas se conservan.");return;}
    c.hecha=!c.hecha;
    if(t.estado==="terminado"&&c.hecha&&c.zonaId)aplicarZonasMarcadas(t);
    guardar();render();},
@@ -1597,11 +1686,11 @@ var ACCIONES={
     descTrabajo(t)+(t.serieId?". Las demás fechas de la serie quedan intactas.":". Quedará en el historial como cancelado."),
     "Sí, cancelar",function(){snapshot();t.estado="cancelado";
      auditar("Trabajo cancelado",descTrabajo(t)+(t.serieId?" (solo esta ocurrencia)":""));
-     guardar();ir("trabajo",{id:t.id});toast("Cancelado"+(t.serieId?" solo esta fecha; la serie sigue.":"."),true);});},
+     guardar();irTrasGuardar("trabajo",{id:t.id});toast("Cancelado"+(t.serieId?" solo esta fecha; la serie sigue.":"."),true);});},
  "no-se-pudo":function(el){var t=porId(DB.trabajos,el.getAttribute("data-id"));if(!t)return;
    confirmar("No se pudo hacer",descTrabajo(t)+". Quedará registrado así (sin acceso, cliente ausente…) y no contará como ingreso.",
     "Sí, no se pudo",function(){snapshot();t.estado="no-se-pudo";
-     auditar("No se pudo",descTrabajo(t));guardar();ir("trabajo",{id:t.id});
+     auditar("No se pudo",descTrabajo(t));guardar();irTrasGuardar("trabajo",{id:t.id});
      toast("Registrado: no se pudo hacer.",true);});},
  "extender-serie":function(el){var t=porId(DB.trabajos,el.getAttribute("data-id"));
    if(!t||!t.serieId)return;
@@ -1631,7 +1720,7 @@ var ACCIONES={
    if(!importPendiente)return;
    snapshot();DB=importPendiente;importPendiente=null;
    auditar("Respaldo restaurado","Se restauró un respaldo JSON en este dispositivo.");
-   guardar();ir("hoy");toast("Respaldo restaurado.",true);},
+   guardar();ir("hoy",{},"raiz");toast("Respaldo restaurado.",true);},
  "importar-cancelar":function(){importPendiente=null;render();}
 };
 
@@ -1704,7 +1793,7 @@ var FORMULARIOS={
   DB.negocio={nombre:String(d.nombre).trim(),tipo:d.tipo,ciudad:String(d.ciudad||"").trim(),
    wa:d.wa?normPhone(d.wa):"",traslado:+d.traslado};
   auditar("Negocio creado",DB.negocio.nombre+" · "+d.tipo);
-  borrarBorrador("configurar");guardar();ir("hoy");
+  borrarBorrador("configurar");guardar();ir("hoy",{},"raiz");
   toast("Listo. Ahora tu primer cliente y su propiedad.");},
  "ajustes":function(d){
   if(mostrarErrores(validarNegocio(d)))return;
@@ -1712,7 +1801,7 @@ var FORMULARIOS={
   DB.negocio={nombre:String(d.nombre).trim(),tipo:d.tipo,ciudad:String(d.ciudad||"").trim(),
    wa:d.wa?normPhone(d.wa):"",traslado:+d.traslado};
   auditar("Ajustes","Datos del negocio actualizados.");
-  borrarBorrador("ajustes");guardar();ir("mas");toast("Ajustes guardados.",true);},
+  borrarBorrador("ajustes");guardar();irTrasGuardar("mas");toast("Ajustes guardados.",true);},
  "cliente":function(d,form){
   var e={};
   if(!String(d.nombre||"").trim())e.nombre="Escribe el nombre del cliente.";
@@ -1724,7 +1813,7 @@ var FORMULARIOS={
   else{c={id:uid(),nombre:String(d.nombre).trim(),tel:d.tel?normPhone(d.tel):"",
    notas:String(d.notas||"").trim()};DB.clientes.push(c);}
   auditar(id?"Cliente editado":"Cliente creado",c.nombre);
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("cliente",{id:c.id});
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("cliente",{id:c.id});
   toast("Cliente guardado: "+c.nombre,true);},
  "propiedad":function(d,form){
   var e={},id=form.getAttribute("data-id"),p=id?propiedad(id):null;
@@ -1751,7 +1840,7 @@ var FORMULARIOS={
    zonas:nombres.slice(0,60).map(function(n){return {id:uid(),nombre:n.slice(0,80),frec:+d.frec,ultima:""};})};
    DB.propiedades.push(p);}
   auditar(id?"Propiedad editada":"Propiedad creada",p.nombre+" · "+p.zonas.length+" zonas");
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("propiedad",{id:p.id});
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("propiedad",{id:p.id});
   toast("Propiedad guardada: "+p.nombre,true);},
  "zona":function(d,form){
   var p=propiedad(form.getAttribute("data-id"));if(!p)return;
@@ -1765,7 +1854,7 @@ var FORMULARIOS={
   if(z){z.nombre=String(d.nombre).trim();z.frec=+d.frec;z.ultima=d.ultima||"";}
   else{z={id:uid(),nombre:String(d.nombre).trim(),frec:+d.frec,ultima:d.ultima||""};p.zonas.push(z);}
   auditar("Zona",p.nombre+" · "+z.nombre+" cada "+z.frec+" días");
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("propiedad",{id:p.id});
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("propiedad",{id:p.id});
   toast("Zona guardada: "+z.nombre,true);},
  "persona":function(d,form){
   var e={};
@@ -1781,7 +1870,7 @@ var FORMULARIOS={
   else{p={id:uid(),nombre:String(d.nombre).trim(),rol:String(d.rol||"").trim(),
    tel:d.tel?normPhone(d.tel):"",dias:dias,activo:d.activo==="si"};DB.equipo.push(p);}
   auditar(id?"Persona editada":"Persona creada",p.nombre);
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("equipo");
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("equipo");
   toast("Persona guardada: "+p.nombre,true);},
  "servicio":function(d,form){
   var e={};
@@ -1798,7 +1887,7 @@ var FORMULARIOS={
   else{s={id:uid(),nombre:String(d.nombre).trim(),dur:+d.dur,precio:precio,tareas:tareas,
    activo:d.activo==="si"};DB.servicios.push(s);}
   auditar(id?"Servicio editado":"Servicio creado",s.nombre+" · "+tareas.length+" tareas");
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("servicios");
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("servicios");
   toast("Servicio guardado: "+s.nombre,true);},
  "trabajo":function(d,form){
   var id=form.getAttribute("data-id"),t=id?porId(DB.trabajos,id):null;
@@ -1809,7 +1898,7 @@ var FORMULARIOS={
    t.propId=v.p.id;t.servId=v.s.id;t.fecha=d.fecha;t.hora=d.hora;t.dur=v.dur;
    t.precio=v.precio;t.personas=v.personas;t.notas=String(d.notas||"").trim();
    auditar("Trabajo editado",descTrabajo(t)+(t.serieId?" (solo esta ocurrencia)":""));
-   borrarBorrador(form.getAttribute("data-draft"));guardar();ir("trabajo",{id:t.id});
+   borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("trabajo",{id:t.id});
    toast("Trabajo guardado."+(t.serieId?" Solo cambió esta fecha.":""),true);return;
   }
   var serieId=v.fechas.length>1?uid():"",creados=[];
@@ -1823,7 +1912,7 @@ var FORMULARIOS={
   auditar(d.registro==="ya-hecho"?"Trabajo ya hecho":serieId?"Serie creada":"Trabajo programado",
    descTrabajo(creados[0])+(serieId?" · "+creados.length+" ocurrencias cada "+v.paso+" días":""));
   borrarBorrador(form.getAttribute("data-draft"));guardar();
-  ir("trabajo",{id:creados[0].id});
+  irTrasGuardar("trabajo",{id:creados[0].id});
   toast(serieId?"Serie creada: "+creados.length+" trabajos cada "+v.paso+" días.":
    d.registro==="ya-hecho"?"Guardado como terminado. Marca las zonas que sí se limpiaron.":
    "Trabajo programado: "+descTrabajo(creados[0]),true);},
@@ -1838,7 +1927,7 @@ var FORMULARIOS={
   snapshot();
   t.pagos.push({id:uid(),monto:monto,metodo:d.metodo,ref:String(d.ref||"").trim(),fecha:hoyISO()});
   auditar("Cobro",descTrabajo(t)+" · "+fmtMoney(monto)+" ("+d.metodo+") · saldo "+fmtMoney(Math.max(0,saldo(t))));
-  borrarBorrador(form.getAttribute("data-draft"));guardar();ir("trabajo",{id:t.id});
+  borrarBorrador(form.getAttribute("data-draft"));guardar();irTrasGuardar("trabajo",{id:t.id});
   toast(saldo(t)>0?"Cobro guardado. Quedan "+fmtMoney(saldo(t))+".":"Pagado completo. ¡Bien!",true);},
  "novedad":function(d,form){
   var t=porId(DB.trabajos,form.getAttribute("data-id"));if(!t)return;
@@ -1972,4 +2061,4 @@ window.__casaTest={BUILD:BUILD,parseMoney:parseMoney,fmtMoney:fmtMoney,normPhone
  validarRespaldo:validarRespaldo,reporte:reporte,csvCell:csvCell,saldo:saldo,pagado:pagado,
  minutosReales:minutosReales,puntosPersona:puntosPersona,sugerirPersona:sugerirPersona,
  validarTrabajo:validarTrabajo,trabajosPorCobrar:trabajosPorCobrar,esc:esc,
- getDB:function(){return DB;},hoyISO:hoyISO,sumaDias:sumaDias};
+ toast:toast,getDB:function(){return DB;},hoyISO:hoyISO,sumaDias:sumaDias};
