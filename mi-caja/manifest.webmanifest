@@ -30,7 +30,7 @@
   {
    "purpose": "any",
    "sizes": "any",
-   "src": "./icon.svg",
+   "src": "./icon.svg?v=1.1-r2",
    "type": "image/svg+xml"
   }
  ],

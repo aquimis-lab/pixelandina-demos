@@ -947,7 +947,25 @@ window.addEventListener("offline", function(){ render(); });
 migrateState();
 render();
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  /* Actualización confiable: el worker se comprueba sin caché HTTP y,
+     cuando una versión nueva toma el control de una app ya abierta,
+     se recarga una sola vez. Los datos y borradores viven en
+     localStorage, por lo que la recarga no los elimina. */
+  var teniaControlador = !!navigator.serviceWorker.controller;
+  var recargandoPorActualizacion = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function(){
+    if (!teniaControlador || recargandoPorActualizacion) return;
+    recargandoPorActualizacion = true;
+    window.location.reload();
+  });
   window.addEventListener("load", function(){
-    navigator.serviceWorker.register("./sw.js").catch(function(){});
+    navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function(reg){
+      function buscarActualizacion(){ reg.update().catch(function(){}); }
+      buscarActualizacion();
+      window.addEventListener("online", buscarActualizacion);
+      document.addEventListener("visibilitychange", function(){
+        if (document.visibilityState === "visible") buscarActualizacion();
+      });
+    }).catch(function(){});
   });
 }

@@ -1,27 +1,44 @@
 "use strict";
 /* Mi Caja — PixelAndina · service worker
-   Cachea solo el esqueleto de la app (HTML, manifest, íconos).
-   Los datos del negocio viven en localStorage y NUNCA se tocan aquí:
-   actualizar la app no borra ventas, fiados ni ajustes.
-   Todas las rutas son relativas, para funcionar en una subruta
-   (por ejemplo /mi-caja/ en GitHub Pages). */
-var CACHE = "mi-caja-v3";
+   Actualización atómica y versionada:
+   - El HTML se pide a la red sin caché HTTP; sin conexión se usa la copia local.
+   - CSS/JS/manifest/ícono llevan la versión en la URL y se precargan
+     completos con no-store antes de activar el worker nuevo.
+   - Si falta cualquier archivo crítico, la instalación falla y sigue
+     trabajando la versión anterior, sin mezclar archivos de dos versiones.
+   Los datos del negocio viven en localStorage y nunca se tocan aquí. */
+var BUILD = "1.1-r2";
+var CACHE = "mi-caja-" + BUILD;
 var SHELL = [
   "./",
   "./index.html",
-  "./manifest.webmanifest",
-  "./styles.css",
-  "./app-1.js",
-  "./app-2.js",
-  "./icon.svg",
+  "./manifest.webmanifest?v=" + BUILD,
+  "./styles.css?v=" + BUILD,
+  "./app-1.js?v=" + BUILD,
+  "./app-2.js?v=" + BUILD,
+  "./icon.svg?v=" + BUILD
 ];
+
+function absoluta(ruta) { return new URL(ruta, self.registration.scope).href; }
+function redSinCache(url) {
+  return fetch(url, { cache: "no-store", credentials: "same-origin" });
+}
 
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(CACHE).then(function (cache) {
-      /* allSettled: si un ícono faltara, la app igual queda instalada */
-      return Promise.allSettled(SHELL.map(function (url) { return cache.add(url); }));
-    }).then(function () { return self.skipWaiting(); })
+      return Promise.all(SHELL.map(function (ruta) {
+        var url = absoluta(ruta);
+        return redSinCache(url).then(function (res) {
+          if (!res || !res.ok) throw new Error("No se pudo precargar " + ruta);
+          return cache.put(url, res);
+        });
+      }));
+    }).then(function () {
+      return self.skipWaiting();
+    }).catch(function (err) {
+      return caches.delete(CACHE).then(function () { throw err; });
+    })
   );
 });
 
@@ -29,7 +46,6 @@ self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
       return Promise.all(keys.map(function (key) {
-        /* Solo cachés viejas de esta app; jamás datos del usuario */
         return (key !== CACHE && key.indexOf("mi-caja-") === 0) ? caches.delete(key) : null;
       }));
     }).then(function () { return self.clients.claim(); })
@@ -40,22 +56,59 @@ self.addEventListener("fetch", function (event) {
   var req = event.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; /* WhatsApp y demás: directo a la red */
+  if (url.origin !== self.location.origin) return;
+  if (url.href.indexOf(self.registration.scope) !== 0) return;
 
-  /* Red primero (actualizaciones llegan solas), caché si no hay conexión.
-     Sin internet la app abre completa desde la caché. */
-  event.respondWith(
-    fetch(req).then(function (res) {
-      if (res && res.ok) {
-        var copy = res.clone();
-        caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
-      }
-      return res;
-    }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (cached) {
+  var indice = absoluta("./index.html");
+  var raiz = absoluta("./");
+
+  if (req.mode === "navigate") {
+    event.respondWith(
+      redSinCache(indice).then(function (res) {
+        if (!res || !res.ok) return res;
+        var copiaIndice = res.clone();
+        var copiaRaiz = res.clone();
+        return caches.open(CACHE).then(function (cache) {
+          return Promise.all([
+            cache.put(indice, copiaIndice),
+            cache.put(raiz, copiaRaiz)
+          ]);
+        }).then(function () { return res; });
+      }).catch(function () {
+        return caches.match(indice).then(function (cached) {
+          return cached || new Response("", { status: 504, statusText: "Sin conexión" });
+        });
+      })
+    );
+    return;
+  }
+
+  var esActivoVersionado = SHELL.slice(2).some(function (ruta) {
+    return absoluta(ruta) === url.href;
+  });
+
+  if (esActivoVersionado) {
+    event.respondWith(
+      caches.match(url.href).then(function (cached) {
         if (cached) return cached;
-        if (req.mode === "navigate") return caches.match("./index.html");
-        return new Response("", { status: 504, statusText: "Sin conexión" });
+        return redSinCache(url.href).then(function (res) {
+          if (!res || !res.ok) return res;
+          var copia = res.clone();
+          return caches.open(CACHE).then(function (cache) {
+            return cache.put(url.href, copia);
+          }).then(function () { return res; });
+        });
+      })
+    );
+    return;
+  }
+
+  /* Cualquier otro archivo propio también evita la caché HTTP. La copia
+     local solo se usa si la red no responde. */
+  event.respondWith(
+    redSinCache(url.href).catch(function () {
+      return caches.match(url.href).then(function (cached) {
+        return cached || new Response("", { status: 504, statusText: "Sin conexión" });
       });
     })
   );
