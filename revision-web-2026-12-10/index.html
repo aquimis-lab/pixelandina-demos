@@ -29,7 +29,7 @@
  <div class="wrap hero-grid">
   <div class="rv">
    <span class="pill"><span class="dot"></span> Guayaquil · negocios de todo Ecuador</span>
-   <h1>Primero ves tu página. <span class="grad">Después decides.</span></h1>
+   <h1>Primero ves <span class="h-serif">tu página.</span> <span class="grad">Después decides.</span></h1>
    <p class="lead">Creamos la página de tu negocio para que tus clientes vean qué vendes, armen su pedido y te escriban ordenados por WhatsApp. Sin pagar para descubrir si te gusta.</p>
    <div class="hero-price" aria-label="Precios de partida">
     <span>Landing <b>desde $29</b></span><span>Web o catálogo <b>desde $69</b></span><span>Tablero o app <b>desde $129</b></span>
@@ -45,7 +45,7 @@
     <div class="bar"><i></i><i></i><i></i><span>🔒 elclosetdelas3hermanas.online</span></div>
     <img src="https://pixelandina.online/assets/img/caso.jpg" alt="Publicación del lanzamiento de El Clóset de las 3 hermanas, tienda real creada por PixelAndina" width="900" height="710" fetchpriority="high">
    </div>
-   <aside class="float-card"><span class="tag">Cliente real</span><b>Una tienda que puedes abrir ahora</b><p>Catálogo en su propio dominio, carrito y pedidos por WhatsApp. Nada de una maqueta escondida.</p></aside>
+   <aside class="float-card"><span class="tag">Cliente real</span><b>Una tienda que puedes abrir ahora</b><p>Catálogo en su propio dominio, carrito y pedidos por WhatsApp. Nada de una maqueta escondida.</p></aside><div class="hero-mini" aria-hidden="true"><img src="https://aquimis-lab.github.io/pixelandina-demos/ejemplos/floreria/img/hero.jpg" alt="" loading="lazy"><span>Ejemplo · florería</span></div><div class="sticker" aria-hidden="true"><small>Muestra gratis</small><b>3 días</b></div>
   </div>
  </div>
 </section>
@@ -61,7 +61,7 @@
 </section>
 
 <!-- 3 · Problema -->
-<section class="sec">
+<section class="sec sec-problema">
  <div class="wrap">
   <div class="head"><p class="eyebrow">El problema no es tu producto</p><h2>Tu cliente quiere comprar, pero tiene que perseguir la información.</h2><p class="lead">Cuando todo vive entre historias, fotos sueltas y chats, cada venta depende de que contestes lo mismo otra vez.</p></div>
   <div class="grid3">
@@ -73,7 +73,7 @@
 </section>
 
 <!-- 4 · Casos y catálogo por rubro -->
-<section class="sec soft" id="trabajo">
+<section class="sec sec-trabajo" id="trabajo">
  <div class="wrap">
   <div class="head"><p class="eyebrow">Trabajo real, abierto para ti</p><h2>Un caso real que puedes comprobar.</h2><p class="lead">Trabajo entregado que puedes abrir en su propio dominio; debajo, los ejemplos van etiquetados como ejemplos.</p></div>
   <article class="case">
@@ -118,7 +118,7 @@
 </section>
 
 <!-- 5 · Plan en 3 pasos -->
-<section class="sec">
+<section class="sec sec-pasos">
  <div class="wrap">
   <div class="head"><p class="eyebrow">Plan simple</p><h2>De la idea a tu dominio, en tres pasos.</h2></div>
   <div class="steps">
@@ -130,7 +130,7 @@
 </section>
 
 <!-- 6 · Paquetes productizados -->
-<section class="sec soft" id="paquetes">
+<section class="sec sec-precios" id="paquetes">
  <div class="wrap">
   <div class="head"><p class="eyebrow">Precios públicos</p><h2>Elige un punto de partida. Nosotros cerramos el alcance.</h2><p class="lead">“Desde” no significa sorpresa: si tu proyecto necesita más, lo sabes en la propuesta gratuita y el total queda escrito antes de empezar.</p></div>
   <div class="prices">
@@ -208,7 +208,7 @@
 </section>
 
 <!-- 8 · Proceso y preguntas -->
-<section class="sec" id="preguntas">
+<section class="sec sec-proceso" id="preguntas">
  <div class="wrap grid2" style="gap:64px">
   <div>
    <p class="eyebrow">Proceso y plazos</p><h2>Qué pasa después de pedirla.</h2>
@@ -236,7 +236,7 @@
 </section>
 
 <!-- 9 · Prueba comprobable -->
-<section class="sec soft">
+<section class="sec sec-prueba">
  <div class="wrap">
   <p class="eyebrow">Nuestra regla de prueba</p>
   <p class="quote" style="max-width:900px">La prueba se comprueba abriéndola: entra al trabajo real, prueba los demos y juzga tu propia muestra antes de decidir. Los ejemplos van siempre etiquetados.</p>
@@ -249,7 +249,7 @@
 </section>
 
 <!-- 10 · Quién está detrás -->
-<section class="sec">
+<section class="sec sec-persona">
  <div class="wrap person">
   <div class="identity"><img src="https://pixelandina.online/assets/simbolo-dos-cumbres.webp" alt="Símbolo Dos Cumbres de PixelAndina" loading="lazy"><div><span class="tag">Detrás de PixelAndina</span><p><b>Anthony Joel<br>Quimis Méndez</b></p><p style="color:var(--sub)">Guayaquil, Ecuador</p></div></div>
   <div>
@@ -263,7 +263,7 @@
 </section>
 
 <!-- 11 · Cierre, formulario y legal -->
-<section class="sec soft" id="contacto">
+<section class="sec sec-contacto" id="contacto">
  <div class="wrap form-grid">
   <div>
    <p class="eyebrow">Comunícate con ventas</p>
@@ -346,6 +346,13 @@ document.addEventListener('DOMContentLoaded',function(){
  try{var d=JSON.parse(localStorage.getItem('pa-sales-draft')||'{}');ids.forEach(function(id){var e=document.getElementById(id);if(e&&d[id])e.value=d[id];});
  ids.forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener('input',function(){var o={};ids.forEach(function(x){o[x]=document.getElementById(x).value;});localStorage.setItem('pa-sales-draft',JSON.stringify(o));});});}catch(e){}
 });
+ /* Entradas suaves al hacer scroll */
+ if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+  var els=document.querySelectorAll('.sec .head,.card,.case,.step,.secure-box,.calc,.quote,.identity,form.sales,.timeline div,details');
+  els.forEach(function(e){e.classList.add('rv2')});
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.08,rootMargin:'0px 0px -40px'});
+  els.forEach(function(e){io.observe(e)});
+ }
 </script>
 </body>
 </html>
