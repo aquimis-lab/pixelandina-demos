@@ -60,7 +60,7 @@ h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-
 .card[aria-pressed="true"] .check{background:var(--brass);border-color:var(--brass);color:#fff}
 .pro{display:flex;gap:16px;align-items:center}
 .avatar{width:76px;height:96px;flex:none;border-radius:38px 38px 14px 14px;display:grid;place-items:end center;overflow:hidden;position:relative}
-.avatar svg{width:108%;height:auto;display:block}
+.avatar svg{height:100%;width:auto;max-width:none;display:block}
 .pro h3,.svc h3{margin:0 34px 2px 0;font-family:Georgia,serif;font-size:23px;font-weight:500}
 .role{font-size:11.5px;font-weight:800;letter-spacing:.2em;color:var(--brass);margin:0 0 6px}
 .pro .bio,.svc .desc{margin:0;color:var(--ink2);font-size:15px}
@@ -82,6 +82,8 @@ h1,h2,.serif{font-family:Georgia,"Times New Roman",serif;font-weight:500;letter-
 .day[aria-pressed="true"] .dw,.day[aria-pressed="true"] .dm{color:#d8c9a8}
 .day[disabled]{opacity:.42;cursor:not-allowed;background:#f3efe7}
 .day .closed{font-size:10.5px;font-weight:700;color:var(--red)}
+.day .reduced{font-size:10.5px;font-weight:800;color:var(--brass)}
+.day[aria-pressed="true"] .reduced{color:#e8c37a}
 .times-h{font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--ink2);margin:18px 0 10px}
 .times{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
 .time{min-height:56px;border:1.5px solid var(--line);background:#fff;border-radius:14px;font-weight:700;font-size:17px;padding:8px 4px}

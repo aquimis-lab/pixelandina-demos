@@ -2,14 +2,14 @@
 /* Alto Corte — demo ficticia de reservas de PixelAndina.
    Sin servidor: disponibilidad de ejemplo determinista, nada se envía.
    El borrador vive solo en este dispositivo. */
-var BUILD="1.0-r1", WA_PIXEL="593939462496";
+var BUILD="1.0-r2", WA_PIXEL="593939462496";
 var PROS=[
  {id:"mateo",name:"Mateo",role:"BARBERO PRINCIPAL",bio:"Doce años de oficio. Degradados limpios y barba a navaja, sin prisa.",tags:["Degradado","Navaja","Clásico"],hue:["#3a2d20","#6b4e2a"],skin:"#c68e63",hair:"#241a12",beard:true,days:[1,2,3,4,5,6]},
  {id:"diego",name:"Diego",role:"BARBERO",bio:"Cortes actuales, textura y diseños sutiles. Te dice la verdad sobre qué te queda.",tags:["Textura","Diseño","Niños"],hue:["#22302c","#3d5a4e"],skin:"#a96f47",hair:"#17120e",beard:false,days:[2,3,4,5,6]},
  {id:"santi",name:"Santi",role:"BARBERO",bio:"Clásico de tijera y afeitado tradicional con toalla caliente.",tags:["Tijera","Afeitado","Clásico"],hue:["#2c2733","#4d435e"],skin:"#d9a87c",hair:"#3a2a1a",beard:true,days:[1,3,4,5,6]}
 ];
 var SVCS=[
- {id:"corte",name:"Corte",desc:"Lavado, corte a tu estilo y peinado con producto.",price:10,min:45,pop:true},
+ {id:"corte",name:"Corte",desc:"Lavado, corte a tu estilo y peinado con producto.",price:10,min:45},
  {id:"corte-barba",name:"Corte y barba",desc:"El completo: corte, perfilado a navaja y toalla caliente.",price:15,min:75,pop:true},
  {id:"barba",name:"Barba",desc:"Perfilado, toalla caliente y aceites para salir impecable.",price:8,min:30},
  {id:"afeitado",name:"Afeitado clásico",desc:"Navaja, espuma caliente y bálsamo. Como antes.",price:9,min:40},
@@ -34,34 +34,100 @@ var DOW=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 var MON=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 function fmtDate(s){var d=parseISO(s);return DOW[d.getDay()]+" "+d.getDate()+" de "+MON[d.getMonth()]}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-/* Disponibilidad ficticia pero coherente: mismo resultado para
-   profesional+fecha+hora, respeta duración, almuerzo y cierre. */
+/* Disponibilidad ficticia pero coherente: primero existen las citas
+   ocupadas de ejemplo de ese barbero y día (deterministas, sin
+   solaparse entre sí); una hora solo es libre si el servicio completo
+   cabe sin chocar con ninguna. Por eso una hora puede verse ocupada
+   para el Ritual y libre para la Barba. */
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0)/4294967295}
+/* Fechas especiales de la demo, elección del negocio ficticio y no una
+   regla legal: 25 dic y 1 ene cerrado; 24 y 31 dic hasta las 14:00. */
+function specialDay(d){
+  var k=pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  if(k==="12-25"||k==="01-01")return{closed:true,reason:"feriado"};
+  if(k==="12-24"||k==="12-31")return{reduced:true,close:14*60};
+  return null;
+}
+function bookingsFor(proId,dateISO,close,reduced,dow){
+  var blocks=reduced?[[OPEN,close,1]]:dow===6?[[OPEN,LUNCH[0],1],[LUNCH[1],close,1]]:[[OPEN,LUNCH[0],1],[LUNCH[1],close,2]];
+  var out=[];
+  blocks.forEach(function(bl){
+    var cands=[];
+    for(var t=bl[0];t+30<=bl[1];t+=30){
+      var dur=[30,45,60][Math.floor(hash(proId+"|"+dateISO+"|"+t+"|dur")*3)];
+      if(t+dur<=bl[1])cands.push({t:t,dur:dur,p:hash(proId+"|"+dateISO+"|"+t)});
+    }
+    cands.sort(function(x,y){return x.p-y.p});
+    var n=0;
+    cands.forEach(function(c){
+      if(n>=bl[2])return;
+      if(out.some(function(b){return c.t<b.t+b.dur&&b.t<c.t+c.dur}))return;
+      out.push({t:c.t,dur:c.dur});n++;
+    });
+  });
+  /* La demo siempre deja hueco para el servicio más largo. */
+  function fits(min){for(var t=OPEN;t+min<=close;t+=30){
+      if(!reduced&&t<LUNCH[1]&&t+min>LUNCH[0])continue;
+      if(!out.some(function(b){return t<b.t+b.dur&&b.t<t+min}))return true;
+    }return false}
+  while(out.length>1&&!fits(105))out.pop();
+  return out.sort(function(x,y){return x.t-y.t});
+}
 function slotsFor(proId,svcId,dateISO,now){
   now=now||new Date();
   var p=PROS.find(function(x){return x.id===proId}),sv=SVCS.find(function(x){return x.id===svcId});
   if(!p||!sv)return{closed:true,slots:[]};
-  var d=parseISO(dateISO),dow=d.getDay();
-  if(dow===0||p.days.indexOf(dow)<0)return{closed:true,slots:[]};
-  var close=dow===6?SAT_CLOSE:CLOSE,out=[];
+  var d=parseISO(dateISO),dow=d.getDay(),sp=specialDay(d);
+  if(sp&&sp.closed)return{closed:true,reason:"feriado",slots:[]};
+  if(dow===0||p.days.indexOf(dow)<0)return{closed:true,reason:"descanso",slots:[]};
+  var reduced=!!(sp&&sp.reduced),close=reduced?sp.close:dow===6?SAT_CLOSE:CLOSE;
+  var bookings=bookingsFor(proId,dateISO,close,reduced,dow),out=[];
   for(var t=OPEN;t+sv.min<=close;t+=30){
-    if(t<LUNCH[1]&&t+sv.min>LUNCH[0])continue;
+    if(!reduced&&t<LUNCH[1]&&t+sv.min>LUNCH[0])continue;
     var start=new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(t/60),t%60);
     if(start.getTime()<now.getTime()+LEAD*60000)continue; /* nunca horas pasadas */
-    var busy=hash(proId+"|"+dateISO+"|"+t)<(dow===6?.52:.38);
+    var busy=bookings.some(function(b){return t<b.t+b.dur&&b.t<t+sv.min});
     out.push({t:t,busy:busy});
   }
-  return{closed:false,slots:out};
+  return{closed:false,reduced:reduced,close:close,bookings:bookings,slots:out};
 }
 function nextDays(n){var out=[],d=new Date();d.setHours(0,0,0,0);for(var i=0;i<n;i++){var x=new Date(d);x.setDate(d.getDate()+i);out.push(x)}return out}
 function firstOpenDate(){var ds=nextDays(14);for(var i=0;i<ds.length;i++){var s=iso(ds[i]);if(slotsFor(S.pro,S.svc,s).slots.some(function(x){return !x.busy}))return s}return null}
 function avatar(p){
+ /* Retratos ilustrados propios, un mismo sistema editorial con peinado,
+    barba y ropa distintos por barbero. Sin fotos ni recursos externos. */
+ var hair,clothes,beard="";
+ if(p.id==="mateo"){ /* degradado con copete, barba completa, mandil */
+  hair='<path d="M30 38c-2-14 5-24 16-26 13-2 24 5 24 18l-1 8c-3-8-7-11-14-12-9-1-17 2-22 8-2 2-3 3-3 4z" fill="'+p.hair+'"/>'
+      +'<path d="M30 38l3 2c-1 5-1 8 0 11l-3 1zM69 38l-3 2c1 5 1 8 0 11l3 1z" fill="'+p.hair+'" opacity=".55"/>';
+  beard='<path d="M31 46c0 13 8 21 19 21s19-8 19-21l-5 3c-2 6-7 9-14 9s-12-3-14-9z" fill="'+p.hair+'"/>';
+  clothes='<path d="M12 110c2-23 15-35 38-35s36 12 38 35z" fill="#292420"/>'
+      +'<path d="M34 78h32l4 32H30z" fill="#4a3a28"/><path d="M36 78 46 68M64 78 54 68" stroke="#c79a4b" stroke-width="2.4"/>'
+      +'<rect x="43" y="94" width="14" height="9" rx="2" fill="none" stroke="#c79a4b" stroke-width="1.4"/>';
+ }else if(p.id==="diego"){ /* textura rizada, sin barba, camisa abierta */
+  hair=[[34,26,9],[44,19,10],[56,18,10],[66,25,9],[50,24,11],[30,36,7],[70,36,7]].map(function(c){return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+c[2]+'" fill="'+p.hair+'"/>'}).join("");
+  clothes='<path d="M12 110c2-23 15-35 38-35s36 12 38 35z" fill="#2e443b"/>'
+      +'<path d="M40 76h20l3 34H37z" fill="#f1e8d8"/><path d="M40 76 50 88 60 76" fill="none" stroke="#d8c9a8" stroke-width="2"/>';
+ }else{ /* clásico de raya al lado, barba corta con canas, chaleco */
+  hair='<path d="M29 40c-3-16 7-28 21-28s22 10 21 28l-3-2c-1-8-5-12-12-13-8-1-15 1-20 6-3 3-4 6-4 9z" fill="'+p.hair+'"/>'
+      +'<path d="M38 16c-4 3-6 8-6 13" fill="none" stroke="#cbbd9d" stroke-width="2" stroke-linecap="round"/>';
+  beard='<path d="M33 50c2 10 8 15 17 15s15-5 17-15l-5 2c-2 4-6 6-12 6s-10-2-12-6z" fill="'+p.hair+'"/>'
+      +'<path d="M44 63c4 2 8 2 12 0" fill="none" stroke="#cbbd9d" stroke-width="1.6" stroke-linecap="round"/>';
+  clothes='<path d="M12 110c2-23 15-35 38-35s36 12 38 35z" fill="#e9dfca"/>'
+      +'<path d="M30 78l20 12 20-12 6 32H24z" fill="#37303e"/><circle cx="50" cy="96" r="1.8" fill="#c79a4b"/><circle cx="50" cy="104" r="1.8" fill="#c79a4b"/>';
+ }
  return '<span class="avatar" style="background:linear-gradient(170deg,'+p.hue[1]+','+p.hue[0]+')" aria-hidden="true"><svg viewBox="0 0 100 110">'
- +'<circle cx="50" cy="34" r="21" fill="'+p.skin+'"/>'
- +'<path d="M29 32a21 21 0 0 1 42 0l-2-14a22 16 0 0 0-38 0z" fill="'+p.hair+'"/>'
- +(p.beard?'<path d="M32 42a20 18 0 0 0 36 0l-3 16a17 12 0 0 1-30 0z" fill="'+p.hair+'"/>':"")
- +'<path d="M14 110c2-24 16-36 36-36s34 12 36 36z" fill="#1c1917"/>'
- +'<path d="M42 76h16l-8 14z" fill="#f1e8d8"/></svg></span>';
+ +'<path d="M18 110V52a32 32 0 0 1 64 0v58" fill="none" stroke="#f1e8d8" stroke-width="1.2" opacity=".35"/>'
+ +'<rect x="43" y="60" width="14" height="18" rx="5" fill="'+p.skin+'"/><path d="M43 66h14v6H43z" fill="#000" opacity=".14"/>'
+ +clothes
+ +'<circle cx="29" cy="44" r="4.5" fill="'+p.skin+'"/><circle cx="71" cy="44" r="4.5" fill="'+p.skin+'"/>'
+ +'<ellipse cx="50" cy="42" rx="20" ry="23" fill="'+p.skin+'"/>'
+ +beard+hair
+ +'<path d="M37 40c3-2 7-2 10 0M53 40c3-2 7-2 10 0" fill="none" stroke="#241a12" stroke-width="2" stroke-linecap="round"/>'
+ +'<circle cx="42" cy="45" r="1.9" fill="#241a12"/><circle cx="58" cy="45" r="1.9" fill="#241a12"/>'
+ +'<path d="M50 46v6c0 2-2 3-4 3" fill="none" stroke="#00000033" stroke-width="1.8" stroke-linecap="round"/>'
+ +(p.beard?"":'<path d="M44 59c4 3 8 3 12 0" fill="none" stroke="#7a4a30" stroke-width="2" stroke-linecap="round"/>')
+ +'</svg></span>';
 }
 function progress(n,label){
  var bars="";for(var i=1;i<=4;i++)bars+='<i class="'+(i<=n?"on":"")+'"></i>';
@@ -110,16 +176,18 @@ function render(focus){
  }
  else if(S.step===3){
   if(!S.date)S.date=firstOpenDate()||iso(new Date());
+  revalidateTime();
   var days=nextDays(14),res=slotsFor(S.pro,S.svc,S.date),free=res.slots.filter(function(x){return !x.busy});
-  h='<section class="book enter" id="reserva">'+progress(3,"Elegir día y hora")+'<h2 tabindex="-1">Día y hora</h2><p class="hint">Horas de ejemplo de esta demo. Los domingos y los días libres de '+esc(pro().name)+' aparecen cerrados.</p>'+chosenBar()
+  h='<section class="book enter" id="reserva">'+progress(3,"Elegir día y hora")+'<h2 tabindex="-1">Día y hora</h2><p class="hint">Lunes a viernes 09:00 a 19:00 · sábado hasta las 17:00. Horas de ejemplo de esta demo: una hora dice Ocupada cuando el servicio completo no cabe desde ahí. Domingos, días libres de '+esc(pro().name)+' y feriados aparecen cerrados.</p>'+chosenBar()
   +(S.notice?'<p class="notice">'+esc(S.notice)+'</p>':"")
   +'<div class="days" role="group" aria-label="Día de la cita">'+days.map(function(d){
       var s=iso(d),r=slotsFor(S.pro,S.svc,s),closed=r.closed;
-      return '<button class="day" data-date="'+s+'" aria-pressed="'+(S.date===s)+'" '+(closed?"disabled":"")+' aria-label="'+cap(fmtDate(s))+(closed?", cerrado":"")+'"><span class="dw">'+DOW[d.getDay()].slice(0,3)+'</span><span class="dn">'+d.getDate()+'</span><span class="dm">'+MON[d.getMonth()].slice(0,3)+'</span>'+(closed?'<span class="closed">Cerrado</span>':"")+'</button>'}).join("")
+      return '<button class="day" data-date="'+s+'" aria-pressed="'+(S.date===s)+'" '+(closed?"disabled":"")+' aria-label="'+cap(fmtDate(s))+(closed?(r.reason==="feriado"?", cerrado por feriado":", cerrado"):r.reduced?", horario reducido hasta las 14:00":"")+'"><span class="dw">'+DOW[d.getDay()].slice(0,3)+'</span><span class="dn">'+d.getDate()+'</span><span class="dm">'+MON[d.getMonth()].slice(0,3)+'</span>'+(closed?'<span class="closed">Cerrado</span>':r.reduced?'<span class="reduced">Reducido</span>':"")+'</button>'}).join("")
   +'</div>';
+  if(res.reduced&&!res.closed)h+='<p class="notice">El '+fmtDate(S.date)+' esta barbería de ejemplo atiende en <strong>horario reducido, hasta las 2:00 p. m.</strong></p>';
   if(res.closed||!res.slots.length||!free.length){
     var nx=firstOpenDate();
-    h+='<div class="empty"><h3>'+(res.closed?"Ese día no atendemos":"Ese día ya está completo")+'</h3><p>'+(res.closed?esc(pro().name)+" no trabaja el "+fmtDate(S.date)+".":"No quedan horas para "+esc(svc().name.toLowerCase())+" con "+esc(pro().name)+" el "+fmtDate(S.date)+".")+'</p>'
+    h+='<div class="empty"><h3>'+(res.closed?"Ese día no atendemos":"Ese día ya está completo")+'</h3><p>'+(res.closed?(res.reason==="feriado"?"El "+fmtDate(S.date)+" la barbería de esta demo cierra por feriado.":esc(pro().name)+" no trabaja el "+fmtDate(S.date)+"."):"No quedan horas para "+esc(svc().name.toLowerCase())+" con "+esc(pro().name)+" el "+fmtDate(S.date)+".")+'</p>'
     +(nx&&nx!==S.date?'<button class="btn" data-date="'+nx+'">Ver el '+fmtDate(nx)+' <span class="arr">→</span></button>':"")+'</div>';
   }else{
     [["MAÑANA",res.slots.filter(function(x){return x.t<13*60})],["TARDE",res.slots.filter(function(x){return x.t>=13*60})]].forEach(function(g){
@@ -205,7 +273,12 @@ function bind(){
    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){fallback()});else fallback();
    function fallback(){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){cp.textContent="No se pudo copiar"}t.remove()}
  };
- var ag=$("#again"); if(ag)ag.onclick=function(){S.done=null;S.time=null;go(1)};
+ var ag=$("#again"); if(ag)ag.onclick=function(){
+   /* Empieza de cero: ni elecciones ni datos de la cita anterior. */
+   S.pro=null;S.svc=null;S.date=null;S.time=null;S.name="";S.phone="";S.note="";S.done=null;S.notice="";
+   try{localStorage.removeItem("alto-corte-demo")}catch(e){}
+   go(1);
+ };
 }
 $("#brandHome").addEventListener("click",function(e){e.preventDefault();S.step=0;render()});
 window.__demo={slotsFor:slotsFor,state:S,render:render,iso:iso};
