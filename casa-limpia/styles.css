@@ -290,3 +290,30 @@ input[type=date],input[type=time]{display:block;inline-size:100%;min-inline-size
  .wrap{padding-bottom:calc(120px + var(--toast-alto,0px))}
  input,select,textarea,button,.ferr,.err{scroll-margin-bottom:calc(120px + var(--toast-alto,0px))}
 }
+
+/* r3: fecha/hora contenidas en iOS/WebKit y Android, aviso sin overlay.
+   En la superficie real (~375 px) el input nativo de fecha/hora se estiraba
+   más allá de su ancho CSS hasta pasar el margen derecho, aunque Chromium
+   local no lo reprodujera. La caja visible (borde, radio, fondo, alto) es
+   del contenedor, con overflow oculto: el control nativo vive adentro sin
+   borde propio y no puede mover el margen. El selector nativo sigue siendo
+   el del sistema: solo se quita la apariencia de la caja, no el control. */
+.control-nativo{display:flex;width:100%;inline-size:100%;max-width:100%;min-width:0;min-inline-size:0;
+ min-height:54px;overflow:hidden;border:2px solid #87aeb8;border-radius:12px;background:#fff}
+.control-nativo:focus-within{outline:3px solid var(--coral);outline-offset:2px}
+.control-nativo input[type=date],.control-nativo input[type=time]{
+ -webkit-appearance:none;appearance:none;display:block;flex:1 1 0%;
+ width:100%;inline-size:100%;max-width:100%;min-width:0;min-inline-size:0;
+ margin:0;border:0;border-radius:0;background:transparent;
+ padding:12px 14px;min-height:50px;font-size:17px;text-align:left}
+.control-nativo input[type=date]:focus-visible,.control-nativo input[type=time]:focus-visible{outline:none}
+.control-nativo input::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0}
+.control-nativo input::-webkit-datetime-edit{padding:0;min-width:0}
+.control-nativo input::-webkit-calendar-picker-indicator{margin:0;padding:0;flex:0 0 auto}
+/* Aviso en flujo al inicio de la vista: ocupa su espacio y empuja el
+   contenido. Sin position:fixed no hay forma de que tape CTA, navegación,
+   acciones ni la última tarjeta; la reserva inferior de 180/120 px sigue
+   dejando alcanzable el último contenido sobre CTA y barra. */
+#toast{position:static;left:auto;right:auto;bottom:auto;z-index:auto;
+ max-width:none;margin:12px 0 4px;scroll-margin-top:76px;pointer-events:auto}
+#toast .box{box-shadow:var(--shadow)}

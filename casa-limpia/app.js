@@ -5,7 +5,7 @@
    Local-first honesto: los datos y las fotos viven solo en este dispositivo
    (localStorage). No hay cuentas, no sincroniza entre teléfonos y no envía
    WhatsApp automático: cada mensaje se abre ya escrito para revisarlo. */
-var BUILD="1.0-r2", VERSION="1.0";
+var BUILD="1.0-r3", VERSION="1.0";
 var DB_KEY="pixelandina-casa-limpia-v1";
 var DRAFT_KEY="pixelandina-casa-limpia-borradores-v1";
 var SOPORTE_WA="593939462496";
@@ -416,15 +416,31 @@ function regresar(){
  if(!e){ir("hoy",{},"raiz");return;}
  view=e.view;P=copiaParams(e.P);navOrigen=e.nav;render();window.scrollTo(0,0);}
 var toastTimer=null,undoSnapshot=null;
-function toast(msg,conDeshacer){
+/* Aviso EN FLUJO, al inicio de la vista: reserva su propio espacio y empuja
+   el contenido, así nunca puede tapar el CTA fijo, la navegación, una
+   acción ni la última tarjeta, en ninguna vista ni posición de scroll.
+   render() reemplaza el main, por eso el nodo se recrea si ya no existe. */
+function nodoToast(){
  var t=document.getElementById("toast");
+ if(!t){t=document.createElement("div");t.id="toast";
+  t.setAttribute("role","status");t.setAttribute("aria-live","polite");}
+ var main=document.querySelector("main.wrap");
+ if(main&&t.parentNode!==main)main.insertBefore(t,main.firstChild);
+ else if(!main&&!t.parentNode)document.body.appendChild(t);
+ return t;
+}
+function toast(msg,conDeshacer){
+ var t=nodoToast();
  t.innerHTML='<div class="box"><p>'+esc(msg)+"</p>"+
   (conDeshacer?'<button data-act="deshacer">Deshacer</button>':"")+"</div>";
  t.className="show";clearTimeout(toastTimer);
- /* Reserva exacta: ni el aviso largo ni el CTA tapan el último contenido. */
- document.documentElement.style.setProperty("--toast-alto",Math.ceil(t.getBoundingClientRect().height)+"px");
- toastTimer=setTimeout(function(){t.className="";undoSnapshot=null;
-  document.documentElement.style.setProperty("--toast-alto","0px");},conDeshacer?5500:3800);
+ document.documentElement.style.setProperty("--toast-alto","0px");
+ /* Si la acción ocurrió más abajo, se muestra el aviso (y Deshacer, tocable)
+    en vez de dejarlo fuera de pantalla. */
+ var r=t.getBoundingClientRect();
+ if(r.top<72||r.top>=window.innerHeight)t.scrollIntoView({block:"start"});
+ toastTimer=setTimeout(function(){t.className="";t.innerHTML="";undoSnapshot=null;},
+  conDeshacer?5500:3800);
 }
 function snapshot(){undoSnapshot=JSON.stringify(DB);}
 function borradores(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||"{}");}catch(e){return {};}}
@@ -450,13 +466,17 @@ function avisoBorrador(v){return v._borrador?
 /* ---------- campos ---------- */
 function campo(lbl,nombre,valor,op){
  op=op||{};
- return '<label for="f-'+nombre+'">'+esc(lbl)+(op.hint?'<span class="hint">'+esc(op.hint)+"</span>":"")+"</label>"+
- '<input id="f-'+nombre+'" name="'+nombre+'" type="'+(op.type||"text")+'" value="'+esc(valor==null?"":valor)+'"'+
+ var control='<input id="f-'+nombre+'" name="'+nombre+'" type="'+(op.type||"text")+'" value="'+esc(valor==null?"":valor)+'"'+
  (op.cls?' class="'+op.cls+'"':"")+(op.ph?' placeholder="'+esc(op.ph)+'"':"")+
  (op.mode?' inputmode="'+op.mode+'"':"")+(op.min!=null?' min="'+op.min+'"':"")+
  (op.max!=null?' max="'+op.max+'"':"")+(op.step?' step="'+op.step+'"':"")+
  (op.maxlen?' maxlength="'+op.maxlen+'"':"")+(op.auto?' autocomplete="'+op.auto+'"':"")+(op.rerender?' data-rerender="1"':"")+
- ' aria-describedby="err-'+nombre+'"><p class="ferr" id="err-'+nombre+'" hidden></p>';
+ ' aria-describedby="err-'+nombre+'">';
+ /* Fecha/Hora: la caja visible la pone el contenedor (ver .control-nativo);
+    el control nativo de iOS/WebKit no puede estirarla fuera del margen. */
+ if(op.type==="date"||op.type==="time")control='<span class="control-nativo">'+control+"</span>";
+ return '<label for="f-'+nombre+'">'+esc(lbl)+(op.hint?'<span class="hint">'+esc(op.hint)+"</span>":"")+"</label>"+
+ control+'<p class="ferr" id="err-'+nombre+'" hidden></p>';
 }
 function area(lbl,nombre,valor,hint){
  return '<label for="f-'+nombre+'">'+esc(lbl)+(hint?'<span class="hint">'+esc(hint)+"</span>":"")+"</label>"+
@@ -750,7 +770,7 @@ function vistaRuta(){
  '<button class="navb" data-act="dia" data-id="1" aria-label="Día siguiente">›</button></div>'+
  '<div class="ruta-controles"><button class="btn sec" data-act="dia-hoy">Ir a hoy</button>'+
  '<div class="campo-fecha"><label for="ruta-fecha" class="small">Saltar a una fecha</label>'+
- '<input id="ruta-fecha" type="date" value="'+f+'" data-change="fecha-ruta"></div></div>'+
+ '<span class="control-nativo"><input id="ruta-fecha" type="date" value="'+f+'" data-change="fecha-ruta"></span></div></div>'+
  buscador("qRuta","Propiedad, zona o persona…")+
  (ts.length?'<ol class="tl">'+ts.map(function(t){
    return '<li class="slot busy"><span class="hora">'+esc(t.hora)+'</span><span class="dot" aria-hidden="true"></span>'+

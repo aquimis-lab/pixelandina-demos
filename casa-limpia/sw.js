@@ -7,7 +7,7 @@
    - Si falta cualquier archivo crítico, la instalación falla y sigue
      trabajando la versión anterior, sin mezclar archivos de dos versiones.
    Los datos de CasaLimpia viven en localStorage y nunca se tocan aquí. */
-var BUILD = "1.0-r2";
+var BUILD = "1.0-r3";
 var CACHE = "casa-limpia-" + BUILD;
 var SHELL = [
   "./",
