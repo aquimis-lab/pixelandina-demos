@@ -1,0 +1,80 @@
+/* PixelAndina · pulido profesional de la web clara anterior (2026-12-10)
+   Blanco y neutros, índigo/violeta de marca como único acento.
+   Sin inclinaciones, sin flotación, sin marquesina, objetivos táctiles >=48px. */
+:root{--mut:#5b5b6e}
+body{font-size:16.5px}
+.lead{color:#3f3f52}
+.small,.fig{color:#5b5b6e}
+h1{letter-spacing:-.03em}
+.sec{padding:88px 0}
+.hero{padding-top:80px;background:linear-gradient(180deg,#f7f7fb,#ffffff 62%)}
+.glow,.gridbg{display:none}
+.grad,.grad-g,.grad-a{background:none;-webkit-background-clip:initial;background-clip:initial;color:#4338ca}
+.eyebrow,.eyebrow.amber{color:#4338ca;font-family:var(--font);font-weight:650;letter-spacing:.1em}
+.eyebrow::before,.eyebrow.amber::before{background:#4338ca}
+
+/* Jerarquía de botones: un primario índigo claro, secundarios neutros */
+.btn{min-height:48px;padding:12px 20px;font-weight:600;border-radius:10px}
+.btn-sm{min-height:48px;padding:12px 16px;font-size:14px}
+.btn-white,.btn-green,.btn-amber{background:#312e81;color:#ffffff;border-color:#312e81;box-shadow:0 1px 2px rgba(23,23,43,.12)}
+.btn-white:hover,.btn-green:hover,.btn-amber:hover{background:#4338ca;border-color:#4338ca;filter:none}
+.btn-ghost{background:#ffffff;color:#17172b;border-color:#c9c9da}
+.btn-ghost:hover{background:#f1f1f7}
+.btn-wa{background:#e7f6ec;color:#0b6b32;border-color:rgba(18,140,74,.45)}
+.head-cta .btn{min-height:48px}
+.main-nav a{min-height:48px;display:inline-flex;align-items:center}
+.main-nav a.solo-movil{display:none}
+.nav-toggle{width:48px;height:48px}
+.tool-tab{min-height:52px}
+.calc-opts .opt,.f-chip{min-height:48px}
+.f-chip{display:inline-flex;align-items:center}
+.faq summary{min-height:56px}
+input,textarea,select{min-height:48px;font-size:16px}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid rgba(67,56,202,.45);outline-offset:2px}
+
+/* Escena del hero: recta y quieta, sombra suave de producto serio */
+.esc-tilt{transform:none!important;transition:none}
+.esc-fcard{animation:none!important;transform:none;box-shadow:0 8px 24px -12px rgba(23,23,43,.22)}
+.esc-panel{box-shadow:0 16px 40px -20px rgba(23,23,43,.25)}
+.esc-halo,.esc-floor{display:none}
+.esc-live i{animation:none}
+.chat-btn{animation:none!important;min-height:52px}
+
+/* Tira de sistemas: lista estática, sin marquesina */
+.marquee{overflow:visible;-webkit-mask-image:none;mask-image:none}
+.marquee-in{animation:none;width:auto;flex-wrap:wrap;justify-content:center;row-gap:8px}
+.marquee-in span{color:#45455c;gap:20px;padding:0 12px}
+.marquee-in span:nth-child(n+10){display:none}
+
+/* Tarjetas y celdas: borde fino, sombra mínima, un solo sistema */
+.card,.cells,.toolbox,.form-card{box-shadow:0 1px 2px rgba(23,23,43,.05)}
+.card:hover{transform:none}
+.badge,.badge.amber{color:#4338ca;border-color:#c7d2fe;background:#eef2ff}
+.badge.live{color:#0b6b32;border-color:rgba(18,140,74,.4);background:#e7f6ec}
+.ic,.ic.amber{color:#4338ca}
+.rubro .cover{height:180px;width:100%;object-fit:cover}
+.rubro .body{display:flex;flex-direction:column;gap:10px;height:100%}
+.rubro .foot{margin-top:auto}
+.segura .cell h3{font-size:17px;margin-bottom:8px}
+.proceso{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:28px;border:1px solid var(--line);border-radius:var(--radius);background:#f7f7fa;overflow:hidden}
+.proceso>div{padding:20px;border-right:1px solid var(--line)}
+.proceso>div:last-child{border-right:none}
+.proceso b{display:block;font-size:14.5px;color:#312e81;margin-bottom:6px}
+.proceso p{font-size:13.5px;color:#45455c;line-height:1.5}
+.contacto-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:56px;align-items:start}
+.contacto-datos{list-style:none;margin-top:28px;border-top:1px solid var(--line)}
+.contacto-datos li{padding:14px 0;border-bottom:1px solid var(--line);color:#45455c;font-size:15px}
+.contacto-datos b{display:inline-block;min-width:92px;color:#17172b}
+.contacto-datos a{color:#4338ca;font-weight:600}
+.cta-band{background:#f7f7fa;border-color:#ddddef}
+.stats b{color:#17172b}
+@media (max-width:900px){
+  .proceso{grid-template-columns:1fr}
+  .proceso>div{border-right:none;border-bottom:1px solid var(--line)}
+  .proceso>div:last-child{border-bottom:none}
+  .contacto-grid{grid-template-columns:1fr;gap:32px}
+  .sec{padding:64px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.quiz-opt,.chat-chips button,.modal-close{min-height:48px}
