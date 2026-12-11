@@ -347,7 +347,7 @@
       waLines.push("Mi contacto: " + prospect.contacto);
       if(prospect.mensaje && prospect.mensaje !== "—") waLines.push("Detalle: " + prospect.mensaje);
       var waUrl = "https://wa.me/593962545589?text=" + encodeURIComponent(waLines.join("\n"));
-      if(window.umami) umami.track("clic-whatsapp");
+      if(window.umami){ umami.track("solicitud-enviada"); umami.track("clic-whatsapp"); }
       if(waWin && !waWin.closed){ waWin.location.href = waUrl; }
       /* Confirmación que hace sentir escuchado al visitante */
       var wrap = document.getElementById("sf-form-wrap");
