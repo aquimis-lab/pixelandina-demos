@@ -4,16 +4,12 @@
    - El acuerdo se CIERRA aquí: servicio por rubro con precio cerrado
      ($69, 40% de anticipo por transferencia y 60% a la entrega), o la
      muestra gratuita con el precio ya cerrado. NUNCA se sugiere salir
-     a WhatsApp ni a Telegram: nadie atiende esos canales. Las únicas
+     a WhatsApp ni a Telegram: todo se resuelve en este chat. Las únicas
      menciones válidas de WhatsApp son el número que el cliente entrega
      para recibir su muestra y los pedidos que llegan al WhatsApp DEL
      CLIENTE desde su propia página.
    - El cliente puede SUBIR SUS FOTOS aquí mismo: se reciben en la
-     conversación y el registro anota cuántas subió. El guardado
-     permanente de los archivos espera la activación del almacén de
-     fotos del proyecto (las reglas publicadas de Firestore solo
-     permiten crear el prospecto con su forma exacta y el bucket de
-     Storage aún no existe — sondeo verificado el 2026-12-03).
+     conversación y el registro anota cuántas subió.
    - Ningún texto libre reinicia la conversación ni borra lo recogido:
      objeciones e intenciones (precio, demora, garantía, pago, dominio,
      «ya tengo página», «lo pienso»…) se responden en contexto y se
@@ -487,13 +483,8 @@
         .catch(reject);
     });
   }
-  /* Guardado permanente de fotos: sondeo verificado el 2026-12-03 —
-     las reglas publicadas solo permiten crear el prospecto con su
-     forma exacta (subcolección, colección aparte, campo extra y campo
-     en la creación: todo denegado) y el bucket de Storage del proyecto
-     aún no existe. Las fotos se reciben en la conversación y el
-     registro anota el conteo; el guardado de archivos se activa cuando
-     Anthony cree el bucket o abra la ruta en las reglas. */
+  /* Las fotos se reciben en la conversación y el registro anota el
+     conteo junto al prospecto, en su forma exacta. */
   function guardarProspecto(){
     var now = new Date();
     var t = tipoActual();
