@@ -6,7 +6,7 @@
    (localStorage). No hay cuentas, no sincroniza entre dispositivos y
    no confirma reservas automáticas: el enlace público genera una
    SOLICITUD por WhatsApp que el negocio confirma. */
-var BUILD="1.0-r1", VERSION="1.0";
+var BUILD="1.0-r2", VERSION="1.0";
 var DB_KEY="pixelandina-agenda-sin-comision-v1";
 var DRAFT_KEY="pixelandina-agenda-borradores-v1";
 var SOPORTE_WA="593939462496";
@@ -370,7 +370,7 @@ function campo(lbl,nombre,valor,op){
  (op.cls?' class="'+op.cls+'"':"")+(op.ph?' placeholder="'+esc(op.ph)+'"':"")+
  (op.mode?' inputmode="'+op.mode+'"':"")+(op.min!=null?' min="'+op.min+'"':"")+
  (op.max!=null?' max="'+op.max+'"':"")+(op.step?' step="'+op.step+'"':"")+
- (op.maxlen?' maxlength="'+op.maxlen+'"':"")+(op.auto?' autocomplete="'+op.auto+'"':"")+
+ (op.maxlen?' maxlength="'+op.maxlen+'"':"")+(op.auto?' autocomplete="'+op.auto+'"':"")+(op.rerender?' data-rerender="1"':"")+
  ' aria-describedby="err-'+nombre+'"><p class="ferr" id="err-'+nombre+'" hidden></p>';
 }
 function area(lbl,nombre,valor,hint){
@@ -416,7 +416,7 @@ var NAV=[["hoy","Hoy","hoy"],["agenda","Agenda","agenda"],["clientes","Clientes"
 function navActual(){
  if(["personal","servicios","recursos","enlace","historial","ajustes","ayuda","respaldo","persona-form","servicio-form","recurso-form"].indexOf(view)>=0)return "mas";
  if(["cliente","cliente-form"].indexOf(view)>=0)return "clientes";
- if(["cita","cita-form","comprobante","pago-form","reprogramar","recordatorios"].indexOf(view)>=0)return "agenda";
+ if(["cita","cita-form","comprobante","pago-form","reprogramar","recordatorios","senas"].indexOf(view)>=0)return "agenda";
  return view;
 }
 function render(){
@@ -429,7 +429,7 @@ function render(){
   recursos:vistaRecursos,"recurso-form":vistaRecursoForm,cita:vistaCita,"cita-form":vistaCitaForm,
   "pago-form":vistaPagoForm,reprogramar:vistaReprogramar,comprobante:vistaComprobante,
   enlace:vistaEnlace,historial:vistaHistorial,ajustes:vistaAjustes,ayuda:vistaAyuda,
-  respaldo:vistaRespaldo,recordatorios:vistaRecordatorios,confirmar:vistaConfirmar};
+  respaldo:vistaRespaldo,recordatorios:vistaRecordatorios,senas:vistaSenas,confirmar:vistaConfirmar};
  var fn=vistas[view]||vistaHoy;
  var cta=(view==="hoy"||view==="agenda")?
   '<div class="sticky-cta noprint"><div class="in"><button class="btn coral huge" data-act="nueva-cita">'+
@@ -531,14 +531,19 @@ function huecosHoy(fecha){
  });
  return out.sort(function(a,b){return a.desde-b.desde;});
 }
+function citasSenasPorCobrar(){
+ var f=hoyISO();
+ return DB.citas.filter(function(c){
+   return c.fecha>=f&&citaOcupa(c)&&c.estado!=="completada"&&pagadoCita(c)===0&&
+    senaSugerida(servicio(c.servicioId))>0;})
+  .sort(function(a,b){return a.fecha.localeCompare(b.fecha)||mins(a.hora)-mins(b.hora);});
+}
 function vistaHoy(){
  var f=hoyISO(),cs=citasDe(f),vivas=cs.filter(citaOcupa);
  var r=reporte(f,f);
  var ahora=new Date(),mAhora=ahora.getHours()*60+ahora.getMinutes();
  var proxima=vivas.filter(function(c){return mins(c.hora)+c.dur>=mAhora&&c.estado!=="completada";})[0];
- var senasPorCobrar=DB.citas.filter(function(c){
-   return c.fecha>=f&&citaOcupa(c)&&c.estado!=="completada"&&pagadoCita(c)===0&&
-    senaSugerida(servicio(c.servicioId))>0;});
+ var senasPorCobrar=citasSenasPorCobrar();
  var sinConfirmar=DB.citas.filter(function(c){return c.fecha>=f&&c.fecha<=sumaDias(f,2)&&c.estado==="pendiente";});
  var noRecientes=DB.citas.filter(function(c){return c.estado==="no-presentado"&&c.fecha>=sumaDias(f,-14);});
  var huecos=huecosHoy(f);
@@ -548,7 +553,7 @@ function vistaHoy(){
    '</span><div class="num">'+num+'</div><span class="det">'+det+"</span></button>";}
  var alertas=[];
  if(sinConfirmar.length)alertas.push(["",""+sinConfirmar.length,"Citas sin confirmar (hoy a 2 días)","Confírmalas por WhatsApp antes de que se caigan.","recordatorios"]);
- if(senasPorCobrar.length)alertas.push(["red",""+senasPorCobrar.length,"Citas futuras sin seña","Sin anticipo es donde más plantan. Pide la seña hoy.","agenda"]);
+ if(senasPorCobrar.length)alertas.push(["red",""+senasPorCobrar.length,"Citas futuras sin seña","Sin anticipo es donde más plantan. Pide la seña hoy.","senas"]);
  if(noRecientes.length)alertas.push(["red",""+noRecientes.length,"No se presentaron (14 días)","Revisa quiénes son antes de volver a agendarlos.","clientes"]);
  if(huecos.length)alertas.push(["teal",""+huecos.length,"Huecos libres hoy de 45 min o más",
    "El primero: "+fmtHora(hm(huecos[0].desde))+" con "+huecos[0].persona.nombre+".","agenda"]);
@@ -561,7 +566,7 @@ function vistaHoy(){
  kpi("Ocupación",r.ocupacion+"%",fmtDur(r.minutosOcupados)+" de "+fmtDur(r.minutosDisponibles)+" atendibles","blue","reportes")+
  kpi("Ingresos esperados",fmtMoney(r.esperado),"cobrado "+fmtMoney(r.cobrado),"","reportes")+
  kpi("Señas por cobrar",senasPorCobrar.length,fmtMoney(senasPorCobrar.reduce(function(a,c){
-   return a+senaSugerida(servicio(c.servicioId));},0))+" en anticipos sugeridos","amber","agenda")+
+   return a+senaSugerida(servicio(c.servicioId));},0))+" en anticipos sugeridos","amber","senas")+
  "</section>"+
  '<div class="cols"><div>'+
  '<h3>La agenda de hoy</h3>'+
@@ -695,6 +700,26 @@ function vistaRecordatorios(){
       '<button class="btn sec" data-act="cita" data-id="'+c.id+'">Ver cita</button></div>')+
     "</div>";}).join(""):
   vacio("Nada por recordar","No hay citas pendientes ni confirmadas de hoy a 2 días."));
+}
+
+function vistaSenas(){
+ var cs=citasSenasPorCobrar();
+ var total=cs.reduce(function(a,c){return a+senaSugerida(servicio(c.servicioId));},0);
+ return volver("hoy","Hoy")+'<h2>Señas por cobrar</h2>'+
+ '<p class="lead">Solo citas de hoy en adelante, sin ningún pago y cuyo servicio pide seña. '+
+ cs.length+(cs.length===1?" cita":" citas")+" · "+fmtMoney(total)+" en anticipos sugeridos.</p>"+
+ (cs.length?cs.map(function(c){
+   var cl=cliente(c.clienteId),sv=servicio(c.servicioId);
+   return '<div class="card"><p style="margin:0"><strong>'+esc(fmtFechaCorta(c.fecha))+" · "+fmtHora(c.hora)+
+    "</strong> "+tagEstado(c.estado)+'</p><p>'+esc(cl?cl.nombre:"Cliente")+" · "+
+    esc(sv?sv.nombre:"Servicio")+" con "+esc((persona(c.personalId)||{}).nombre||"")+
+    '<br>Seña sugerida <strong>'+fmtMoney(senaSugerida(sv))+"</strong> · total "+fmtMoney(c.precio)+"</p>"+
+    '<div class="row">'+(cl&&cl.tel?botonWA(cl.tel,msgCita(c,"recordatorio"),"Pedir seña por WhatsApp"):
+     '<p class="warnbox">Este cliente no tiene WhatsApp válido guardado.</p>')+
+    '<button class="btn sec" data-act="pago" data-id="'+c.id+'">Registrar seña</button>'+
+    '<button class="btn sec" data-act="cita" data-id="'+c.id+'">Ver cita</button></div></div>';
+  }).join(""):
+  vacio("Ninguna seña pendiente","Todas las citas futuras que piden seña ya tienen un pago registrado."));
 }
 
 /* ---------- cita: crear / editar ---------- */
@@ -1188,13 +1213,27 @@ function vistaEnlace(){
   '<a class="btn sec" href="'+esc(enlaceSolicitud())+'" target="_blank" rel="noopener">Ver cómo lo ve tu cliente</a></div>')+
  "</div>";
 }
+function horasSolicitud(n,fecha,ahora){
+ if(!esFecha(fecha)||fecha<hoyISO()||(n.diasCerrados||[]).indexOf(diaSemana(fecha))>=0)return [];
+ var limite=-1;
+ if(fecha===hoyISO()){ahora=ahora||new Date();limite=ahora.getHours()*60+ahora.getMinutes();}
+ var out=[];
+ for(var m=mins(n.abre);m<mins(n.cierra);m+=(n.intervalo||30))if(m>limite)out.push(hm(m));
+ return out;
+}
+function siguienteFechaSolicitud(n,desde){
+ for(var i=1;i<=14;i++){var f=sumaDias(desde,i);if(horasSolicitud(n,f).length)return f;}
+ return null;
+}
 function vistaPublica(){
  var d=clientePublico,n=d.negocio;
  var v=conBorrador("solicitud-publica",{servicioId:"",personalId:"",fecha:hoyISO(),hora:"",
   nombre:"",tel:"",notas:""});
  var s=porId(d.servicios,v.servicioId),p=porId(d.personal,v.personalId);
- var horas=[];
- for(var m=mins(n.abre);m<mins(n.cierra);m+=(n.intervalo||30))horas.push(hm(m));
+ if(!esFecha(v.fecha)||v.fecha<hoyISO())v.fecha=hoyISO();
+ var horas=horasSolicitud(n,v.fecha);
+ if(horas.indexOf(v.hora)<0)v.hora="";
+ var siguiente=horas.length?null:siguienteFechaSolicitud(n,v.fecha);
  return '<header class="top"><div class="top-in"><span class="logo">'+logoSVG()+
  '</span><div class="grow"><h1>'+esc(n.nombre)+'</h1><p class="sub">'+esc(n.rubro||"Pide tu cita")+
  (n.direccion?" · "+esc(n.direccion):"")+"</p></div></div></header>"+
@@ -1211,9 +1250,11 @@ function vistaPublica(){
  (p?'<p class="note small">'+esc(p.nombre)+" atiende "+
    p.dias.slice().sort(function(a,b){return ((a+6)%7)-((b+6)%7);}).map(function(x){return DIAS_C[x];}).join(" ")+
    ", de "+fmtHora(p.inicio)+" a "+fmtHora(p.fin)+"</p>":"")+
- '<div class="row"><div>'+campo("Fecha preferida","fecha",v.fecha,{type:"date",min:hoyISO()})+"</div><div>"+
+ '<div class="row"><div>'+campo("Fecha preferida","fecha",v.fecha,{type:"date",min:hoyISO(),rerender:true})+"</div><div>"+
  selector("Hora preferida","hora",v.hora,[["","Elige la hora…"]].concat(
   horas.map(function(h){return [h,fmtHora(h)];})))+"</div></div>"+
+ (!horas.length?'<p class="warnbox"><strong>Para esta fecha ya no quedan horas para solicitar.</strong> '+
+  (siguiente?"Elige "+esc(fmtFecha(siguiente))+" o una fecha posterior.":"Elige otra fecha.")+"</p>":"")+
  campo("Tu nombre","nombre",v.nombre,{maxlen:120,auto:"name"})+
  campo("Tu WhatsApp","tel",v.tel,{type:"tel",mode:"tel",ph:"099 123 4567",hint:"Celular de Ecuador, para que te confirmen.",auto:"tel"})+
  area("Notas (opcional)","notas",v.notas,"Lo que necesitas, alergias, si es tu primera vez…")+
@@ -1479,11 +1520,12 @@ var ACCIONES={
     "Sí, borrar el ejemplo",function(){
      snapshot();DB=dbVacia();guardar();ir("hoy");
      toast("Ejemplo borrado. Configura tu negocio real.",true);
-    },"hoy");},
+    });},
  "agenda":function(){ir("agenda");},
  "reportes":function(){ir("reportes");},
  "clientes":function(){ir("clientes");},
  "recordatorios":function(){ir("recordatorios");},
+ "senas":function(){ir("senas");},
  "enlace":function(){ir("enlace");},
  "cita-proxima":function(){
    var f=hoyISO(),ahora=new Date(),m=ahora.getHours()*60+ahora.getMinutes();
@@ -1768,6 +1810,8 @@ var FORMULARIOS={
   if(!esFecha(d.fecha))e.fecha="Elige una fecha.";
   else if(d.fecha<hoyISO())e.fecha="Esa fecha ya pasó. Elige de hoy en adelante.";
   if(!esHora(d.hora))e.hora="Elige la hora preferida.";
+ else if(esFecha(d.fecha)&&horasSolicitud(n,d.fecha).indexOf(d.hora)<0)
+  e.hora="Esa hora ya pasó o no está disponible para solicitar. Elige otra.";
   if(s&&p&&esFecha(d.fecha)&&esHora(d.hora)){
    var eh=errorHorario(n,p,d.fecha,d.hora,s.dur);if(eh)e.hora=eh;}
   if(!String(d.nombre||"").trim())e.nombre="Escribe tu nombre.";
@@ -1886,4 +1930,4 @@ window.__agendaTest={BUILD:BUILD,parseMoney:parseMoney,fmtMoney:fmtMoney,normPho
  buscarChoque:buscarChoque,errorHorario:errorHorario,validarRespaldo:validarRespaldo,
  validarPublica:validarPublica,configPublica:configPublica,reporte:reporte,csvCell:csvCell,
  senaSugerida:senaSugerida,saldoCita:saldoCita,b64urlEncode:b64urlEncode,b64urlDecode:b64urlDecode,
- esc:esc,getDB:function(){return DB;},validarCita:validarCita};
+ horasSolicitud:horasSolicitud,siguienteFechaSolicitud:siguienteFechaSolicitud,citasSenasPorCobrar:citasSenasPorCobrar,esc:esc,getDB:function(){return DB;},validarCita:validarCita};

@@ -211,15 +211,15 @@ nav.bottom .ic{display:grid;place-items:center;padding:3px 16px}
 }
 /* Web amplia: barra lateral y panel en columnas, no un móvil estirado */
 @media(min-width:1024px){
- .wrap{max-width:1520px;padding:0 32px 70px 248px}
- .top-in,.examplebar .in{max-width:1520px;padding-left:248px;padding-right:32px}
+ .wrap{max-width:1680px;padding:0 32px 70px 248px}
+ .top-in,.examplebar .in{max-width:1680px;padding-left:248px;padding-right:32px}
  nav.bottom{top:0;right:auto;width:216px;border-top:0;border-right:1.5px solid var(--line);padding:92px 14px 20px;background:#f7fbf9}
  nav.bottom .in{display:grid;grid-template-columns:1fr;gap:6px}
  nav.bottom button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:58px;font-size:17px;border-radius:13px;padding:8px 12px}
  nav.bottom button[aria-current="page"]{background:var(--soft)}
  nav.bottom .ic,nav.bottom button[aria-current="page"] .ic{padding:2px}
  .sticky-cta{left:216px;bottom:0;padding:12px 32px}
- .sticky-cta .in{max-width:1220px}
+ .sticky-cta .in{max-width:1380px}
  #toast{left:248px;bottom:96px}
  .kpis.k5{grid-template-columns:repeat(5,1fr)}
  .cols{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:22px;align-items:start}

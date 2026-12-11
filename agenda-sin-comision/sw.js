@@ -7,7 +7,7 @@
    - Si falta cualquier archivo crítico, la instalación falla y sigue
      trabajando la versión anterior, sin mezclar archivos de dos versiones.
    Los datos de la agenda viven en localStorage y nunca se tocan aquí. */
-var BUILD = "1.0-r1";
+var BUILD = "1.0-r2";
 var CACHE = "agenda-sin-comision-" + BUILD;
 var SHELL = [
   "./",
