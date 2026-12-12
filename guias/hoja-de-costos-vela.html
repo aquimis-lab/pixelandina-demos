@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hoja de costos de una vela — PixelAndina</title>
+<meta name="description" content="Hoja gratuita para sumar materiales, envase, empaque, merma y tiempo antes de poner precio a una vela.">
+<script defer src="https://umami-pixelandina.vercel.app/script.js" data-website-id="78d59000-011a-4c44-9c90-a9eae71046f2"></script>
+<style>
+:root{--indigo:#3730a3;--violeta:#7c3aed;--texto:#172033;--suave:#5b657a;--borde:#e3e6f5;--tinte:#f4f4ff}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--texto);line-height:1.55;background:#fff}
+.wrap{max-width:760px;margin:auto;padding:28px 20px 56px}.marca{font-weight:800;color:var(--indigo);text-decoration:none}.marca span{color:var(--violeta)}
+h1{font-size:clamp(1.9rem,6vw,3rem);line-height:1.1}.lead,.nota{color:var(--suave)}
+.fila{display:grid;grid-template-columns:1fr 170px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--borde)}
+label{font-weight:700}label small{display:block;font-weight:400;color:var(--suave)}
+input{width:100%;min-height:50px;border:1.5px solid var(--borde);border-radius:11px;padding:10px 12px;font-size:1rem}
+input:focus{outline:3px solid #c7d2fe;border-color:var(--indigo)}
+.resultado{background:var(--tinte);border:2px solid var(--indigo);border-radius:18px;padding:22px;margin:26px 0}
+.total{font-size:2.3rem;font-weight:850;color:var(--indigo)}
+.btn{display:inline-flex;justify-content:center;align-items:center;min-height:52px;padding:13px 20px;border-radius:13px;background:var(--indigo);color:#fff;text-decoration:none;font-weight:800;border:0;cursor:pointer;font-size:1rem}
+.btn.sec{background:#fff;color:var(--indigo);border:2px solid var(--indigo)}.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+@media(max-width:560px){.fila{grid-template-columns:1fr}.acciones .btn{width:100%}}
+@media print{.acciones,.no-imprimir{display:none}input{border:0}}
+</style>
+</head>
+<body><main class="wrap">
+<a class="marca" href="./">Pixel<span>Andina</span> · Guías</a>
+<h1>Hoja de costos de una vela</h1>
+<p class="lead">Qué sumar antes de poner precio. Escribe lo que te cuesta <strong>una sola vela</strong> en cada partida, con tus precios reales. Si compraste en lote, divide el total entre las unidades que salen. Esta hoja no inventa precios de mercado.</p>
+
+<div id="partidas">
+<div class="fila"><label for="cera">Cera<small>La cantidad que lleva una vela</small></label><input id="cera" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="aroma">Aroma y color<small>Por vela, según tu fórmula</small></label><input id="aroma" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="mecha">Mecha y soporte</label><input id="mecha" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="envase">Vaso o envase</label><input id="envase" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="etiqueta">Etiqueta y advertencias</label><input id="etiqueta" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="empaque">Empaque de entrega<small>Caja, papel, cinta, bolsa</small></label><input id="empaque" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="otros">Otros gastos por vela<small>Energía, transporte de insumos y similares, repartidos por unidad</small></label><input id="otros" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="tiempo">Tu tiempo por vela<small>Minutos de trabajo × lo que decides cobrar por minuto</small></label><input id="tiempo" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+<div class="fila"><label for="merma">Merma y pruebas (%)<small>Porcentaje sobre los materiales: derrames, pruebas y piezas que no se venden</small></label><input id="merma" type="number" min="0" max="100" step="1" inputmode="decimal" value="10"></div>
+</div>
+
+<section class="resultado" aria-live="polite">
+<p>Materiales y gastos: <strong id="subtotal">$0.00</strong><br>Merma y pruebas: <strong id="mermaValor">$0.00</strong></p>
+<p>Costo completo de una vela</p><p class="total" id="total">$0.00</p>
+<p class="nota">Ese total es tu piso, no tu precio. El precio final debe dejar espacio para comisiones, entrega, impuestos que te correspondan y tu ganancia. Si una partida quedó en cero porque «ya la tenías en casa», anótala igual: reponerla también cuesta.</p>
+</section>
+
+<h2>Antes de venderla</h2>
+<ul>
+<li>Haz la prueba de combustión completa y no vendas una vela que no probaste.</li>
+<li>Etiqueta con uso seguro y advertencias.</li>
+<li>Guarda esta cuenta por modelo: si cambia un insumo, cambia el costo.</li>
+</ul>
+<p>La guía completa ordena velas aromáticas, jabones de glicerina, proceso en frío, seguridad, costos, empaque y venta. Es una guía descargable de $24, no un curso en video, y no promete ingresos.</p>
+<div class="acciones">
+<a class="btn" id="kit" data-umami-event="clic-hotmart" data-umami-event-producto="velas" href="https://go.hotmart.com/D108745427B?src=web-hoja-velas" target="_blank" rel="noopener">Ver el kit completo — $24</a>
+<button class="btn sec" type="button" onclick="window.print()">Imprimir mi hoja</button>
+</div>
+<p class="nota no-imprimir">Tus números se calculan en tu navegador y no se envían a PixelAndina.</p>
+</main>
+<script>
+(function(){
+var ids=['cera','aroma','mecha','envase','etiqueta','empaque','otros','tiempo'];
+function n(id){var v=parseFloat(document.getElementById(id).value);return isFinite(v)&&v>0?v:0}
+function dinero(v){return '$'+v.toFixed(2)}
+function calcular(){
+ var subtotal=ids.reduce(function(s,id){return s+n(id)},0);
+ var materiales=ids.slice(0,6).reduce(function(s,id){return s+n(id)},0);
+ var merma=materiales*Math.min(n('merma'),100)/100;
+ document.getElementById('subtotal').textContent=dinero(subtotal);
+ document.getElementById('mermaValor').textContent=dinero(merma);
+ document.getElementById('total').textContent=dinero(subtotal+merma);
+}
+document.querySelectorAll('input').forEach(function(i){i.addEventListener('input',calcular)});calcular();
+var p=new URLSearchParams(location.search),canal=(p.get('utm_source')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,12);
+if(canal){var a=document.getElementById('kit'),u=new URL(a.href);u.searchParams.set('src',(canal+'-hoja-velas').slice(0,30));a.href=u.toString();}
+})();
+</script>
+</body></html>
